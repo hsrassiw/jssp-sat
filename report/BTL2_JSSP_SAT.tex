@@ -1,0 +1,497 @@
+\documentclass[a4paper,fleqn]{cas-sc}
+\usepackage[no-math]{fontspec}
+\setmainfont{STIXTwoText}[
+  Extension      = .otf,
+  UprightFont    = *-Regular,
+  BoldFont       = *-Bold,
+  ItalicFont     = *-Italic,
+  BoldItalicFont = *-BoldItalic]
+\setsansfont{DejaVu Sans}
+\usepackage[numbers]{natbib}
+\usepackage{amsmath,booktabs,tabularx}
+\usepackage{placeins}
+\RenewDocumentCommand\printorcid{}{}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\sectionfont}{\normalfont\bfseries\fontsize{14}{17}\selectfont}
+\renewcommand{\ssectionfont}{\normalfont\bfseries\fontsize{11.5}{14}\selectfont}
+\makeatletter
+\setlength{\leftmargini}{1.6em}
+\setlength{\labelsep}{.5em}
+\def\@listI{\leftmargin\leftmargini \topsep3pt plus 1pt \parsep\z@ \itemsep2pt}
+\let\@listi\@listI
+\newcommand{\eadname}[1]{\@eadauthor={#1}}
+\makeatother
+\def\abstractname{T\,Ó\,M\ \ T\,Ắ\,T}
+\ExplSyntaxOn
+\tl_new:N \l_stm_au_prefix
+\RenewDocumentEnvironment { keywords } { }
+  {
+    \tex_global:D \tex_setbox:D \g_stm_key_box = \vtop \bgroup
+    \hsize=.25 \textwidth
+    \cs_set:Nn \sep: { \par }
+    \cs_set_eq:NN \sep \sep:
+    \parindent 0pt
+    T\,Ừ\ \ K\,H\,Ó\,A \par \skip_vertical:n { -3pt }
+    \rule{.25 \textwidth}{.2pt}\par\footnotesize
+  }
+  { \egroup }
+\RenewDocumentCommand \stmauthors { }
+  {
+    \group_begin:
+    \stmAuthorSetup { type = authors }
+    \l_stm_au_setup_tl
+    \par \vskip\l_stm_augroup_before_dim
+    \l_stm_augroup_align_tl
+    \l_stm_augroup_size_tl
+    \l_stm_augroup_shape_tl
+    \l_stm_augroup_weight_tl
+    \color{ \l_stm_augroup_color_tl }
+    \bool_if:NTF \g_stm_augr_bool
+      { \seq_use:Nn \g_stm_augr_seq { \par } }
+      {
+        \seq_use:cnnn { g_stm_au\int_use:N\g_stm_augr_int _seq }
+        { ~và~ } { ,~ } { ~và~ }
+      }
+    \par\vskip\l_stm_augroup_after_dim
+    \group_end:
+  }
+\cs_set:Npn \__first_footerline:
+  { { \itshape Bài~tập~lớn~số~2~·~Các~vấn~đề~hiện~đại~KHMT } }
+\cs_set:Npn \__cas_foot:
+  {
+    \parbox[t]{\textwidth}
+      {
+        \rule{\textwidth}{.2pt}\\
+        \rmfamily\small
+        \__first_footerline:
+        \hfill \thepage\,/\,\lastpage
+      }
+  }
+\cs_set_eq:NN \__first_foot: \__cas_foot:
+\cs_set:Npn \__cas_head:
+  { \parbox{\textwidth} { \rmfamily\small\itshape\centering \__short_title: } }
+\use:c { ps@cas }
+\ExplSyntaxOff
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\path{#1}}}
+\newcommand{\fig}[2]{\IfFileExists{figures/#1}{\includegraphics[width=#2]{figures/#1}}{\fbox{\parbox{#2}{\centering\vspace{2cm}chưa có figures/\detokenize{#1}\vspace{2cm}}}}}
+\begin{document}
+\shorttitle{JSSP bằng SAT và các bộ giải tối ưu}
+\shortauthors{Nhóm BTL2}
+\title[mode=title]{Giải bài toán Job Shop Scheduling bằng SAT: mô hình hóa và so sánh thực nghiệm}
+\author[1]{{Phạm Minh Nghĩa}\texorpdfstring{\kern-.25em}{}}[style=chinese]
+\cormark[1]
+\eadname{Phạm Minh Nghĩa}
+\ead{24021584@vnu.edu.vn}
+\author[1]{{Nguyễn Tiến Quang}\texorpdfstring{\kern-.25em}{}}[style=chinese]
+\author[1]{{Lại Tùng Lâm}\texorpdfstring{\kern-.25em}{}}[style=chinese]
+\affiliation[1]{organization={Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội},country={Việt Nam}}
+\cortext[1]{Tác giả liên hệ}
+\begin{abstract}
+Bài báo nghiên cứu cách giải bài toán xếp lịch Job Shop (JSSP) cổ điển bằng SAT và so sánh với CP-SAT, CPLEX CP Optimizer, Gurobi và CPLEX MIP trên 122 bài benchmark, gồm tập A (23 bài nhỏ) và tập B (99 bài lớn), cùng một máy EC2, giới hạn 600 giây và một luồng. Nhóm cài đặt bốn encoding: E1 theo Crawford và Baker như Koshimura et al.; E2 là order encoding của Nguyen et al. rút gọn cho JSSP; E3 bỏ biến bắt đầu của E2 và viết ràng buộc máy theo từng thời điểm bằng sáu kiểu ràng buộc at-most-one; E4 chỉ thay ràng buộc máy của E2 bằng biến thứ tự kiểu Crawford. Riêng thay đổi này tăng số bài chứng minh tối ưu trên tập B từ 11 lên 22, so với 28 của E1, encoding mạnh nhất. Trên tập A, incremental nhanh nhất trong bốn chiến lược tối ưu và Glucose nhanh nhất trong ba SAT solver. SAT đứng sau CP nhưng chứng minh tối ưu nhiều bài hơn cả hai bộ giải MIP trên tập B; trên tập A, SAT bằng Gurobi và hơn CPLEX MIP. Phân tích chỉ ra ba điểm nghẽn của SAT: cách viết ràng buộc máy, vòng lặp tối ưu chỉ giảm makespan khoảng 1 đơn vị mỗi lần gọi solver, và việc không chứng minh được cận dưới khi cần lập luận đếm trên một máy, như ở bài la07.
+\end{abstract}
+\begin{keywords}
+Job Shop Scheduling \sep SAT \sep Incremental SAT \sep CP \sep MIP
+\end{keywords}
+\maketitle
+\hypersetup{pdfauthor={Phạm Minh Nghĩa, Nguyễn Tiến Quang, Lại Tùng Lâm}, pdfsubject={Job Shop Scheduling bằng SAT}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus 0.5pt minus 0.5pt}
+\section{Giới thiệu}
+Trong JSSP, mỗi công việc (job) gồm một dãy bước (operation) theo thứ tự cố định. Mỗi bước có máy và thời gian xử lý cho trước, mỗi máy chỉ xử lý một bước tại một thời điểm. Mục tiêu là cực tiểu hóa makespan $C_{\max}$. Bài toán này thuộc lớp NP-khó~\citep{garey1976}. Theo bản chụp JSPLIB mà nhóm dùng, 46 trong 99 bài lớn của thực nghiệm chưa có giá trị tối ưu được ghi nhận; bản chụp này chưa cập nhật một số kết quả mới (mục~\ref{sec:setup}).
+
+Ba hướng giải chính xác phổ biến là quy hoạch nguyên hỗn hợp (MIP), quy hoạch ràng buộc (CP) và SAT. Với SAT, mỗi giá trị $C$ cho một công thức mệnh đề biểu diễn điều kiện $C_{\max}\le C$. Gọi SAT solver CDCL với các giá trị $C$ khác nhau cho phép tìm makespan nhỏ nhất. \citet{koshimura2010} dùng encoding của \citet{crawford1994} và công bố chứng minh tối ưu cho hai bài khi đó còn mở là abz9 và yn1. Với JSSP có ràng buộc công suất điện, \citet{nguyen2026} kết hợp order encoding, biến thời điểm bắt đầu chính xác và vòng tối ưu incremental. Trong thực nghiệm đó, CP chứng minh tối ưu nhanh hơn SAT.
+
+\subsection{Câu hỏi nghiên cứu}\label{sec:rq}
+\begin{enumerate}[(1)]
+\item Order encoding của \citet{nguyen2026} so với encoding kiểu Crawford thế nào, và khác biệt đến từ đâu?
+\item Chiến lược tối ưu và SAT solver nào hiệu quả nhất?
+\item Kiểu ràng buộc at-most-one (AMO) nào phù hợp khi viết ràng buộc máy theo từng thời điểm?
+\item SAT hiệu quả đến đâu so với CP và MIP?
+\end{enumerate}
+
+\subsection{Đóng góp}
+Nhóm cài đặt và kiểm chứng hai encoding E1 (Crawford) và E2 (order encoding) cho JSSP cổ điển. Số biến và số mệnh đề của E1 khớp với số liệu của \citet{koshimura2010}. Để đo riêng tác động của cách biểu diễn thứ tự trên máy, nhóm xây dựng E4 bằng cách thay ràng buộc máy của E2. Trên tập B, thay đổi này thu hẹp khoảng hai phần ba chênh lệch giữa E2 và E1 về số bài chứng minh được tối ưu.
+
+Nhóm so sánh bốn chiến lược tối ưu, ba SAT solver và sáu kiểu AMO, trong đó nhóm tự cài đặt commander và product. Phân tích ba điểm nghẽn của SAT cho thấy ở la07, cận một máy~\citep{carlier1982} bằng đúng tối ưu, nhưng mọi cấu hình SAT và MIP đều hết giờ trước khi chứng minh được cận này. Mã nguồn, dữ liệu, kết quả CSV và log của từng lần chạy được công khai.
+
+Các mục~\ref{sec:related}--\ref{sec:methods} trình bày nghiên cứu liên quan, mô hình và phương pháp giải. Mục~\ref{sec:setup} mô tả thiết lập thực nghiệm, mục~\ref{sec:results} trình bày kết quả và thảo luận theo thứ tự bốn câu hỏi trên, mục~\ref{sec:conclusion} là kết luận.
+
+\section{Các nghiên cứu liên quan}\label{sec:related}
+\paragraph{Benchmark} Các bài JSSP chuẩn gồm ft~\citep{fisher1963}, la~\citep{lawrence1984}, abz~\citep{adams1988}, orb~\citep{applegate1991}, swv~\citep{storer1992}, yn~\citep{yamada1992} và ta~\citep{taillard1993}. Phần lớn được phân phối qua OR-Library~\citep{beasley1990}.
+
+\paragraph{MIP} Mô hình MIP kinh điển cho JSSP là mô hình tuyển (disjunctive) của \citet{manne1960}: mỗi cặp bước cùng máy có một biến nhị phân chọn thứ tự, kết hợp với ràng buộc big-M. \citet{ku2016} so sánh nhiều mô hình MIP cho JSSP trên các bộ giải MIP hiện đại và thấy mô hình tuyển cho kết quả tốt nhất.
+
+\paragraph{CP} Các bộ giải CP biểu diễn mỗi bước bằng một biến khoảng (interval) và mỗi máy bằng một tài nguyên đơn. Các bộ lọc như timetabling, edge-finding và not-first/not-last suy ra thứ tự bắt buộc giữa nhiều bước cùng lúc~\citep{vilim2004,laborie2018}. CP Optimizer của IBM được thiết kế riêng cho lập lịch theo hướng này~\citep{laborie2018}. Kỹ thuật lazy clause generation~\citep{ohrimenko2009} kết hợp các bộ lọc CP với học mệnh đề của SAT; CP-SAT của OR-Tools đi theo hướng này.
+
+\paragraph{SAT} \citet{crawford1994} sớm đưa JSSP về SAT, với biến thứ tự giữa hai bước và biến thời điểm bắt đầu. \citet{koshimura2010} phát biểu lại encoding này thành tám luật, giải lần lượt các câu hỏi $C_{\max}\le N$ với $N$ tăng dần, và công bố tối ưu của abz9 (678) và yn1 (884). \citet{tamura2009} đề xuất order encoding tổng quát cho bài toán ràng buộc tuyến tính hữu hạn và dùng nó để giải các bài lập lịch open-shop. \citet{nguyen2026} dùng order encoding cùng biến thời điểm bắt đầu chính xác cho JSSP có ràng buộc công suất, và tối ưu bằng cách thêm dần mệnh đề đơn vào cùng một solver, tận dụng khả năng giải incremental của SAT solver~\citep{een2003}. Ràng buộc at-most-one có nhiều cách mã hóa: pairwise, sequential counter~\citep{sinz2005}, bitwise~\citep{frisch2010}, ladder~\citep{gent2004}, commander~\citep{klieber2007} và product~\citep{chen2010}. Chuyên khảo của \citet{to2026} tổng hợp các họ encoding này (Chương~3), order encoding (Mục~7.6) và các mô hình SAT cho lập lịch (Chương~8) theo cùng một khung so sánh.
+\section{Mô hình bài toán và tiền xử lý}\label{sec:model}
+Cho $n$ job và $m$ máy. Job $j$ gồm các bước $(j,0),\dots,(j,m_j-1)$ phải làm theo đúng thứ tự. Bước $(j,k)$ chạy trên máy $\mu_{j,k}$ trong $p_{j,k}$ đơn vị thời gian, không được ngắt; mọi $p_{j,k}$ là số nguyên không âm. Gọi $s_{j,k}$ là thời điểm bắt đầu, nhận giá trị nguyên không âm. Khi viết gọn, $a$ và $b$ ký hiệu các bước. Lịch hợp lệ khi
+\begin{align}
+&s_{j,k+1}\ge s_{j,k}+p_{j,k}, && \forall j,\ 0\le k<m_j-1, \quad\text{(thứ tự trong job)}\\
+&s_{a}\ge s_{b}+p_{b}\ \lor\ s_{b}\ge s_{a}+p_{a}, && \forall a\neq b,\ \mu_a=\mu_b, \quad\text{(không trùng máy)}
+\end{align}
+và mục tiêu là cực tiểu $C_{\max}=\max_j\,(s_{j,m_j-1}+p_{j,m_j-1})$. Một job có thể đi qua cùng một máy nhiều lần và thời gian xử lý có thể bằng 0 (bài orb07 có một bước như vậy). Mọi lịch do các phương pháp trả về đều được kiểm tra lại hai điều kiện trên bằng một bộ kiểm tra độc lập trước khi ghi kết quả.
+
+Hình~\ref{fig:example} minh họa một bài gồm 3 job và 3 máy: J0 $=(\mathrm{M0},3),(\mathrm{M1},2),(\mathrm{M2},2)$, J1 $=(\mathrm{M0},2),(\mathrm{M2},1),(\mathrm{M1},4)$ và J2 $=(\mathrm{M1},4),(\mathrm{M2},3),(\mathrm{M0},1)$. Trong đồ thị tuyển (disjunctive graph), mỗi bước là một nút, cung liền nối hai bước liên tiếp trong job và cạnh nét đứt nối hai bước cùng máy. Chọn hướng cho mọi cạnh nét đứt mà không tạo chu trình tương đương với chọn thứ tự trên các máy, và mỗi cách chọn cho một lịch. Xếp các job theo thứ tự J0, J1, J2 trên mọi máy cho makespan 20; thứ tự tốt nhất cho makespan 11, chỉ hơn tổng tải 10 của máy M1 một đơn vị. E1 và E4 ở mục~\ref{sec:methods} biểu diễn trực tiếp hướng của cạnh nét đứt bằng biến thứ tự, còn E2 và E3 chỉ dùng biến thời gian.
+
+\begin{figure}[pos=!htbp]
+\centering
+\fig{fig_example.pdf}{0.91\textwidth}
+\caption{Một bài JSSP 3 job $\times$ 3 máy. (A) Đồ thị tuyển: màu nút là job, màu viền là máy, số trong nút là thời gian xử lý; $s$ và $t$ là nút đầu và nút cuối. (B) Lịch khả thi khi mọi máy xếp các job theo thứ tự J0, J1, J2. (C) Lịch tối ưu, tìm bằng cách duyệt mọi thứ tự trên ba máy. Đường nét đứt đánh dấu $C_{\max}$.}
+\label{fig:example}
+\end{figure}
+\subsection{Cận dưới và cận trên}\label{sec:bounds}
+Cận dưới là giá trị lớn nhất giữa tổng thời gian của một job và tổng tải của một máy. Cận trên lấy từ lịch hợp lệ xây dựng bằng Algorithm 1 của \citet{nguyen2026}, bỏ ràng buộc công suất điện: chọn ngẫu nhiên một job chưa hoàn tất, chèn bước kế tiếp vào khoảng trống sớm nhất trên máy, lặp trong 5 giây và giữ lịch tốt nhất. Lịch tuần tự là phương án dự phòng.
+\subsection{Miền thời gian}\label{sec:domain}
+Với horizon $H$ (thời điểm muộn nhất mà mọi bước phải xong), các miền được tính chỉ từ thứ tự trong job:
+\begin{align}
+ES_{j,k}&=\sum_{r<k}p_{j,r}, & LS_{j,k}&=H-\sum_{r\geq k}p_{j,r}.\label{eq:domain}
+\end{align}
+Nếu $ES_{j,k}>LS_{j,k}$ thì horizon đó bất khả thi.
+\section{Các phương pháp giải}\label{sec:methods}
+\subsection{Encoding E1}\label{sec:e1}
+E1 là encoding của \citet{crawford1994} theo cách phát biểu tám luật của \citet{koshimura2010}. Ký hiệu $O^l_i$ là bước $i$ của job $l$, $p^l_i$ là thời gian xử lý, $L$ là horizon (đóng vai trò như $H$ ở mục~\ref{sec:domain}). Với $t\in[0,L]$, E1 dùng ba loại biến:
+\begin{itemize}
+\item $sa^l_{i,t}$: $O^l_i$ bắt đầu tại $t$ hoặc muộn hơn;
+\item $eb^l_{i,t}$: $O^l_i$ kết thúc tại $t$ hoặc sớm hơn;
+\item $pr^{l,k}_{i,j}$: $O^l_i$ chạy xong trước khi $O^k_j$ bắt đầu.
+\end{itemize}
+Gọi $r^l_i=\sum_{u<i}p^l_u$ (head) và $q^l_i=\sum_{u>i}p^l_u$ (tail). Tám luật là:
+\begin{align}
+&pr^{l,l}_{i,i+1}, \tag{R1}\\
+&pr^{l,k}_{i,j}\lor pr^{k,l}_{j,i}, \quad \text{với } O^l_i, O^k_j \text{ cùng máy},\ l\neq k, \tag{R2}\\
+&sa^l_{i,\,r^l_i}, \tag{R3}\\
+&eb^l_{i,\,L-q^l_i}, \tag{R4}\\
+&\neg sa^l_{i,t}\lor sa^l_{i,t-1}, \tag{R5}\\
+&\neg eb^l_{i,t}\lor eb^l_{i,t+1}, \tag{R6}\\
+&\neg sa^l_{i,t}\lor\neg eb^l_{i,\,t+p^l_i-1}, \tag{R7}\\
+&\neg sa^l_{i,t}\lor\neg pr^{l,k}_{i,j}\lor sa^k_{j,\,t+p^l_i}. \tag{R8}
+\end{align}
+Luật R1 và R2 chọn thứ tự; R3 và R4 đặt thời điểm bắt đầu sớm nhất và kết thúc muộn nhất; R5 và R6 là tính đơn điệu; R7 nối thời điểm bắt đầu với thời điểm kết thúc; R8 phát biểu rằng nếu $O^l_i$ đứng trước $O^k_j$ thì $O^k_j$ bắt đầu sau khi $O^l_i$ xong. Luật R8 dùng chung cho thứ tự trong job và thứ tự trên máy. Các luật R5--R8 chỉ sinh mệnh đề khi mọi chỉ số thời gian trong mệnh đề nằm trong $[0,L]$. Điều kiện $C_{\max}\le C$ được thêm bằng các mệnh đề đơn $eb^l_{i,C}$ và $\neg sa^l_{i,\,C-p^l_i+1}$, với $O^l_i$ là bước cuối của job $l$. Thời điểm bắt đầu của $O^l_i$ là $t$ lớn nhất có $sa^l_{i,t}$ đúng.
+
+Khác với E2, E1 tạo biến trên toàn bộ $[0,L]$ thay vì chỉ trong miền $[ES,LS]$, và mỗi cặp bước cùng máy có hai biến thứ tự. Với $L=665$ cho abz9 và $L=884$ cho yn1, cài đặt của nhóm cho đúng số biến và số mệnh đề trong bảng của \citet{koshimura2010} (405\,580 biến, 4\,429\,756 mệnh đề và 715\,980 biến, 7\,882\,558 mệnh đề).
+\subsection{Encoding E2}\label{sec:e2}
+E2 dựa trên order encoding của \citet{nguyen2026}, vốn được đề xuất cho JSSP có ràng buộc công suất điện thay đổi theo thời gian (JSPPR). Bài toán của nhóm là JSSP cổ điển nên chỉ giữ các ràng buộc SAT-1 đến SAT-5 về thời điểm bắt đầu, thứ tự trong job và không trùng máy; các ràng buộc SAT-6 đến SAT-8 về pha tiêu thụ điện và giới hạn công suất được bỏ.
+
+Ký hiệu $o=(j,k)$ là bước $k$ của job $j$, $p_o$ là thời gian xử lý, $\mu_o$ là máy của bước đó và $[ES_o,LS_o]$ là miền bắt đầu tính ở mục~\ref{sec:domain}. Horizon $H$ lấy bằng cận trên $UB_0$ ở mục~\ref{sec:bounds}.
+
+\paragraph{Biến} Với mỗi bước $o$ có hai loại biến:
+\begin{itemize}
+\item biến thứ tự $X_{o,t}$, $t\in[ES_o,LS_o+1]$: đúng khi $o$ bắt đầu tại $t$ hoặc muộn hơn;
+\item biến bắt đầu $S_{o,t}$, $t\in[ES_o,LS_o]$: đúng khi $o$ bắt đầu đúng tại $t$.
+\end{itemize}
+Tên biến theo \citet{nguyen2026}.\footnote{Trong mã nguồn, hai tên này đặt ngược lại: \texttt{s} là biến thứ tự, \texttt{x} là biến bắt đầu.} Biến chỉ được tạo trong miền bắt đầu, nên miền càng hẹp thì encoding càng nhỏ. Khi chỉ số thời gian nằm ngoài miền, $X_{o,t}$ được coi là hằng: đúng nếu $t\le ES_o$ và sai nếu $t>LS_o$.
+
+\paragraph{Ràng buộc} Biên của miền và tính đơn điệu của biến thứ tự:
+\begin{align}
+&X_{o,ES_o},\quad \neg X_{o,LS_o+1}, && \forall o, \tag{SAT-1}\\
+&\neg X_{o,t+1}\lor X_{o,t}, && \forall o,\ t\in[ES_o,LS_o]. \tag{SAT-2}
+\end{align}
+$S_{o,t}$ nhận giá trị đúng tại thời điểm $t$ mà dãy $X_{o,\cdot}$ chuyển từ đúng sang sai:
+\begin{align}
+&\neg S_{o,t}\lor X_{o,t},\quad \neg S_{o,t}\lor\neg X_{o,t+1},\quad \neg X_{o,t}\lor X_{o,t+1}\lor S_{o,t}, && \forall o,\ t\in[ES_o,LS_o]. \tag{SAT-3}
+\end{align}
+SAT-1 đến SAT-3 bảo đảm mỗi bước có đúng một thời điểm bắt đầu trong miền. Thứ tự trong job: nếu bước $(j,k)$ bắt đầu tại $t$ thì bước kế tiếp bắt đầu không sớm hơn $t+p_{j,k}$:
+\begin{align}
+&\neg S_{(j,k),t}\lor X_{(j,k+1),\,t+p_{j,k}}, && \forall j,\ 0\le k<m_j-1,\ t\in[ES_{j,k},LS_{j,k}]. \tag{SAT-4}
+\end{align}
+Theo~\eqref{eq:domain}, $ES_{j,k+1}=ES_{j,k}+p_{j,k}$ và $LS_{j,k+1}=LS_{j,k}+p_{j,k}$, nên chỉ số $t+p_{j,k}$ luôn nằm trong miền của bước kế tiếp. Không trùng máy: với mỗi cặp có thứ tự $(o,o')$ gồm hai bước khác nhau trên cùng máy, nếu $o$ bắt đầu tại $t$ thì $o'$ phải bắt đầu từ $t+p_o$ trở đi hoặc đã xong trước $t$:
+\begin{align}
+&\neg S_{o,t}\lor X_{o',\,t+p_o}\lor\neg X_{o',\,t-p_{o'}+1}, && \forall o\neq o',\ \mu_o=\mu_{o'},\ t\in[ES_o,LS_o]. \tag{SAT-5}
+\end{align}
+Mệnh đề được bỏ khi miền của $o'$ làm nó luôn đúng, tức $t+p_o\le ES_{o'}$ hoặc $t-p_{o'}+1>LS_{o'}$.
+
+\paragraph{Ràng buộc makespan và giải mã} Điều kiện $C_{\max}\le C$ tương đương với việc bước cuối $\ell_j$ của mỗi job bắt đầu chậm nhất tại $C-p_{\ell_j}$, viết thành các mệnh đề đơn
+\begin{equation}
+A(C)=\bigwedge_{j}\neg X_{\ell_j,\,C-p_{\ell_j}+1}. \tag{SAT-9}
+\end{equation}
+Lịch được giải mã bằng cách lấy $t$ có $S_{o,t}$ đúng cho mỗi bước. SAT-1 đến SAT-4 cho $O(nmH)$ mệnh đề; SAT-5 xét mọi cặp bước cùng máy theo cả hai chiều nên cho $O(n^2mH)$ mệnh đề và là phần lớn nhất của encoding.
+
+\subsection{Encoding E3: ràng buộc máy bằng AMO}\label{sec:e3}
+E3 thay SAT-5 bằng phát biểu ``tại mỗi thời điểm, mỗi máy chạy nhiều nhất một bước'' để thử các kiểu ràng buộc at-most-one (AMO). E3 chỉ dùng biến thứ tự $X_{o,t}$ với SAT-1 và SAT-2 như E2, không có biến $S$. Thứ tự trong job viết trực tiếp trên $X$: $\neg X_{(j,k),t}\lor X_{(j,k+1),\,t+p_{j,k}}$. Với mỗi bước có $p_o>0$ và $t\in[ES_o,LS_o+p_o-1]$, biến $R_{o,t}$ cho biết $o$ đang chạy tại $t$:
+\begin{equation}
+\neg X_{o,\,t-p_o+1}\lor X_{o,t+1}\lor R_{o,t},
+\end{equation}
+tức $o$ bắt đầu trong $[t-p_o+1,t]$ thì $R_{o,t}$ phải đúng. Chỉ cần chiều kéo theo này, vì ràng buộc
+\begin{equation}
+\mathrm{AMO}\bigl(\{R_{o,t} : \mu_o=i\}\bigr),\qquad \text{với mọi máy } i \text{ và mọi } t,
+\end{equation}
+đã cấm hai bước cùng bị buộc đang chạy. Bước dài 0 không chiếm máy nên không có biến $R$; nhóm thêm mệnh đề cấm bước đó nằm hẳn bên trong một bước khác cùng máy cho khớp với bộ kiểm tra lịch.
+
+Nhóm thử sáu kiểu AMO. Bốn kiểu lấy từ PySAT~\citep{ignatiev2018}: pairwise (mọi cặp biến không cùng đúng), sequential counter~\citep{sinz2005}, bitwise~\citep{frisch2010} và ladder~\citep{gent2004}. Hai kiểu PySAT không có nên nhóm tự cài: commander~\citep{klieber2007}, chia biến thành nhóm 3 biến, mỗi nhóm có một biến chỉ huy rồi áp dụng đệ quy trên các biến chỉ huy; và product~\citep{chen2010}, xếp $r$ biến lên một bảng khoảng $\sqrt{r}\times\sqrt{r}$, mỗi biến kéo theo biến hàng và biến cột của ô chứa nó, rồi áp dụng đệ quy AMO trên các biến hàng và trên các biến cột.
+
+Ràng buộc at-least-one (ALO) không cần mã hóa riêng trong cả bốn encoding. Với biến thứ tự, SAT-1 cho $X_{o,ES_o}$ đúng và $X_{o,LS_o+1}$ sai, nên dãy $X_{o,\cdot}$ phải đổi từ đúng sang sai tại ít nhất một $t$, và mệnh đề thứ ba của SAT-3 buộc $S_{o,t}$ đúng tại đó. Như vậy mỗi bước có ít nhất một thời điểm bắt đầu mà không cần mệnh đề dài $\bigvee_t S_{o,t}$; SAT-2 và hai mệnh đề đầu của SAT-3 bảo đảm có nhiều nhất một. E1 không có biến bắt đầu chính xác: thời điểm bắt đầu được đọc từ dãy đơn điệu $sa$ và luôn tồn tại nhờ R3. Ở E3, biến $R_{o,t}$ chỉ cần chiều kéo theo nên ràng buộc máy chỉ là AMO.
+
+\subsection{Encoding E4: E2 với biến thứ tự trên máy}\label{sec:e4}
+Kết quả sơ bộ cho thấy E1 mạnh hơn E2 trên bài lớn, nhưng hai encoding khác nhau ở nhiều điểm cùng lúc: E1 dùng biến thứ tự giữa hai bước cùng máy, có cả biến bắt đầu và biến kết thúc, và dùng toàn bộ khoảng thời gian thay vì miền $[ES_o,LS_o]$. Để tách riêng yếu tố đầu tiên, E4 giữ nguyên mọi thành phần của E2 (biến $X$ và $S$, miền, SAT-1 đến SAT-4, SAT-9 và cách giải mã) và chỉ thay SAT-5.
+
+Với mỗi cặp không có thứ tự $\{o,o'\}$ trên cùng máy, thuộc hai job khác nhau và có miền chồng nhau, E4 tạo một biến $y_{o,o'}$, nhận giá trị đúng khi $o$ chạy trước $o'$ và sai khi $o'$ chạy trước $o$. Ràng buộc ``$o$ trước $o'$'' viết theo kiểu luật 8 của Crawford~\citep{crawford1994}: $o$ bắt đầu từ $t$ trở đi thì $o'$ bắt đầu từ $t+p_o$ trở đi.
+\begin{align}
+&\neg y_{o,o'}\lor\neg X_{o,t}\lor X_{o',\,t+p_o}, && t\in[ES_o,LS_o], \tag{E4-a}\\
+&\phantom{\neg}y_{o,o'}\lor\neg X_{o',t}\lor X_{o,\,t+p_{o'}}, && t\in[ES_{o'},LS_{o'}]. \tag{E4-b}
+\end{align}
+Mệnh đề được bỏ khi nó luôn đúng, tức $t+p_o\le ES_{o'}$ ở E4-a và $t+p_{o'}\le ES_o$ ở E4-b. Cặp cùng job không cần biến vì thứ tự trong job đã cố định. Cặp có $LS_o+p_o\le ES_{o'}$ hoặc $LS_{o'}+p_{o'}\le ES_o$ cũng không cần biến vì miền đã cố định thứ tự của hai bước. Khác với E1 dùng hai biến cho hai chiều thứ tự, E4 dùng một biến cho mỗi cặp. Theo cách gọi của \citet[Mục~7.5]{to2026}, $y_{o,o'}$ là một biến quan hệ: nó chọn một nhánh của phép tuyển ``$o$ trước $o'$ hoặc $o'$ trước $o$'', và nhánh được chọn bật các mệnh đề (E4-a) hoặc (E4-b) trên biến $X$. Ngoài các test chung, nhóm kiểm tra E4 cho cùng giá trị tối ưu với E2 trên 20 bài ngẫu nhiên nhỏ, trong đó có bước dài 0 và có job đi qua một máy nhiều lần.
+
+Hình~\ref{fig:encoding} minh họa sự khác biệt trên hai bước cùng máy. Khi E4 đã chọn thứ tự $A$ trước $B$, mỗi lần cận bắt đầu của $A$ tăng thì cận bắt đầu của $B$ cũng tăng theo, dù chưa ấn định thời điểm bắt đầu chính xác của $A$.
+
+\begin{figure}[pos=!htbp]
+\centering
+\fig{fig_encoding.pdf}{0.97\textwidth}
+\caption{Các thời điểm bắt đầu khả thi của $B$ trong một ví dụ có hai bước trên cùng máy. $A$ dài 3 đơn vị, $B$ dài 2. Thanh cam đặc là khoảng $A$ chạy khi đã biết chính xác thời điểm bắt đầu; thanh gạch chéo là khoảng chạy sớm nhất của $A$ khi mới biết cận dưới của thời điểm bắt đầu, mũi tên chỉ $A$ còn có thể chạy muộn hơn. Ở hàng E2, $A$ chạy trong $[3,6)$ nên $B$ có thể xong trước 3 hoặc bắt đầu từ 6. Hai hàng E4 minh họa nhánh đã chọn $A$ trước $B$: khi cận bắt đầu của $A$ tăng từ 3 lên 5, hai thời điểm bắt đầu 6 và 7 của $B$ bị loại.}
+\label{fig:encoding}
+\end{figure}
+
+Bảng~\ref{tab:encodings} tóm tắt bốn encoding. E2, E3 và E4 dùng chung biến thứ tự $X$ và miền $[ES_o,LS_o]$. Riêng E4 giữ nguyên cách mã hóa thứ tự trong job của E2 và chỉ thay ràng buộc máy, nên cặp E2--E4 đo được tác động của riêng thay đổi này; E3 còn bỏ biến $S$ và viết thứ tự trong job trực tiếp trên $X$. E4 và E1 cùng biểu diễn thứ tự trên máy bằng biến, nhưng E1 còn có biến kết thúc và dùng toàn bộ khoảng $[0,L]$.
+
+\begin{table}[pos=!htbp]
+\centering
+\caption{Tóm tắt bốn encoding. Bậc số mệnh đề của ràng buộc máy tính cho bài có $n$ job và $m$ máy, mỗi job đi qua mỗi máy một lần như trong các bài benchmark; $L$ là horizon của E1, $H$ là horizon của E2, E3 và E4.}
+\label{tab:encodings}
+\begin{tabularx}{\linewidth}{@{}lll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.25\linewidth}@{}}
+\toprule
+Encoding & Biến & Miền thời gian & Ràng buộc máy & Bậc số mệnh đề \\
+\midrule
+E1 & $sa$, $eb$, $pr$ & $[0,L]$ & biến $pr$ cho cả hai chiều (R2, R8) & $O(mn^2L)$ \\
+E2 & $X$, $S$ & $[ES_o,LS_o]$ & SAT-5 trên $S$ và $X$ & $O(mn^2H)$ \\
+E3 & $X$, $R$ & $[ES_o,LS_o]$ & AMO trên các $R_{o,t}$ của mỗi máy tại mỗi $t$ & $O(mn^2H)$ (pairwise), $O(mnH\log n)$ (bitwise), $O(mnH)$ (bốn kiểu còn lại) \\
+E4 & $X$, $S$, $y$ & $[ES_o,LS_o]$ & biến $y$ cho mỗi cặp (E4-a, E4-b) & $O(mn^2H)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Chiến lược tối ưu SAT}\label{sec:strategies}
+SAT solver chỉ trả lời câu hỏi ``có lịch với $C_{\max}\le C$ không'', nên cần một vòng lặp để tìm giá trị nhỏ nhất. Mọi chiến lược bắt đầu từ cùng cặp $LB_0$, $UB_0$ đã tính trước cho mọi phương pháp. Vì câu hỏi đơn điệu theo $C$ (có lịch với $C$ thì có lịch với mọi $C'\ge C$), có thể tìm tối ưu bằng tìm kiếm tuyến tính từ cận dưới hoặc cận trên, hoặc tìm kiếm nhị phân trên $[LB_0,UB_0]$~\citep[Mục~1.2]{to2026}. Nhóm cài bốn chiến lược:
+\begin{itemize}
+\item lb\_up: hỏi lần lượt $C=LB_0,LB_0+1,\dots$; mỗi lần encode lại với $H=C$ và tạo solver mới. Mỗi câu trả lời UNSAT nâng cận dưới thêm 1; lần SAT đầu tiên cho lịch tối ưu.
+\item ub\_down: hỏi $C=UB_0$; mỗi khi tìm được lịch có makespan $C_{\max}$ thì encode lại với $C=C_{\max}-1$. Lần UNSAT đầu tiên chứng minh lịch hiện có là tối ưu.
+\item bisect: giữ khoảng $[lo,hi]=[LB_0,UB_0]$ và hỏi $C=\lfloor(lo+hi)/2\rfloor$, encode lại mỗi lần. Nếu SAT thì $hi$ bằng $C_{\max}$ của lịch tìm được, có thể nhỏ hơn $C$; nếu UNSAT thì $lo=C+1$.
+\item incremental: theo Algorithm 2 của \citet{nguyen2026}. Encode một lần với $H=UB_0$ và giữ một solver suốt quá trình. Mỗi khi tìm được lịch có makespan $C_{\max}$, thêm $A(C_{\max}-1)$ vào solver đang chạy. Các mệnh đề học được ở lần gọi trước vẫn được giữ~\citep{een2003}. Trong hai cơ chế incremental là thêm mệnh đề và dùng giả định (assumption)~\citep[Mục~1.5]{to2026}, cách này thuộc loại thứ nhất. Vì $A(C)$ là mệnh đề đơn thêm vĩnh viễn chứ không phải giả định, cận chỉ có thể siết dần từng bước, không thể thử một giá trị nhỏ rồi quay lại.
+\end{itemize}
+Các chiến lược dừng sớm khi $C_{\max}=LB_0$. Kết quả là OPT khi cận dưới đã chứng minh bằng $C_{\max}$, FEAS khi có lịch nhưng chưa chứng minh tối ưu, NOSOL khi chưa có lịch nào.
+
+\paragraph{Giới hạn thời gian} Thời gian mỗi cấu hình gồm cả thời gian encode và thời gian giải. CaDiCaL trong PySAT không hỗ trợ ngắt giữa chừng, nên mỗi lần gọi solver được chia thành nhiều đợt có giới hạn số conflict: đợt đầu 100 conflict, mỗi đợt sau gấp đôi đợt trước nhưng không quá 10\,000 và không quá nửa thời gian còn lại (ước theo tốc độ của đợt vừa chạy). Glucose có thêm bộ hẹn giờ gọi ngắt. CryptoMiniSat dừng mỗi đợt sau 10\,000 conflict hoặc 2 giây. Đợt nào kết thúc sau hạn thì kết quả của đợt đó bị bỏ, giống CP và MIP dừng đúng giờ. Mỗi lịch tốt hơn được ghi ra tệp ngay khi tìm thấy, nên nếu tiến trình bị bộ giám sát dừng thì vẫn giữ được lịch tốt nhất và cận dưới đã chứng minh.
+\subsection{Mô hình CP}\label{sec:cp}
+Hai bộ giải CP dùng cùng một mô hình. Mỗi bước $o$ là một biến khoảng có độ dài $p_o$, thời điểm bắt đầu nằm trong $[ES_o,LS_o]$ với $H=UB_0$. Thứ tự trong job viết bằng ràng buộc ``kết thúc trước khi bắt đầu'' giữa hai bước liên tiếp. Mỗi máy có một ràng buộc NoOverlap trên các biến khoảng của nó. Mục tiêu là cực tiểu giá trị lớn nhất của thời điểm kết thúc các bước cuối. Với CP-SAT, biến makespan có miền $[LB_0,UB_0]$. CP Optimizer được gọi qua DOcplex. Cả hai chạy một luồng với giới hạn bằng thời gian còn lại của cấu hình. Cận dưới báo cáo là cận tốt nhất solver chứng minh được, không nhỏ hơn $LB_0$.
+
+\subsection{Mô hình MIP}\label{sec:mip}
+Mô hình MIP là mô hình tuyển của \citet{manne1960}. Biến nguyên $s_o\in[ES_o,LS_o]$ là thời điểm bắt đầu, biến nguyên $C_{\max}\in[LB_0,UB_0]$. Với mỗi cặp $\{a,b\}$ cùng máy thuộc hai job khác nhau, biến nhị phân $y_{ab}=1$ nghĩa là $a$ chạy trước $b$:
+\begin{align}
+&s_{j,k+1}\ge s_{j,k}+p_{j,k}, && \forall j,\ 0\le k<m_j-1,\\
+&C_{\max}\ge s_{j,m_j-1}+p_{j,m_j-1}, && \forall j,\\
+&s_b\ge s_a+p_a-M_{ab}(1-y_{ab}),\quad s_a\ge s_b+p_b-M_{ba}\,y_{ab}, && \forall \{a,b\}.
+\end{align}
+Hằng số big-M lấy nhỏ nhất có thể theo miền: $M_{ab}=\max(0,\ LS_a+p_a-ES_b)$. Gurobi và CPLEX đều chạy một luồng, đặt sai số tối ưu tương đối và tuyệt đối bằng 0. Nghiệm được làm tròn rồi kiểm tra lại; nếu cận solver báo lớn hơn makespan của lịch thì lần chạy bị đánh dấu ERR.
+
+\section{Thiết lập thực nghiệm}\label{sec:setup}
+\paragraph{Môi trường} Mọi lần chạy dùng cùng một máy ảo AWS EC2 r6i.xlarge (4 vCPU, 32 GiB RAM), Windows Server 2025 (bản 10.0.26100), Python 3.12.10. Phần mềm gồm PySAT~\citep{ignatiev2018} 1.9.dev22 (CaDiCaL 1.9.5, Glucose 4.2; các lần chạy E4 dùng PySAT 1.9.dev24), CryptoMiniSat qua pycryptosat, OR-Tools 9.15.6755, Gurobi 13.0.3 và CPLEX 22.2.0 (cả MIP và CP Optimizer, qua DOcplex 2.32.264).
+
+\paragraph{Dữ liệu} Nhóm dùng 122 bài, chia làm hai tập. Tập A gồm 23 bài nhỏ: ft06, ft10, ft20 và la01--20, kích thước từ $6\times 6$ đến $20\times 5$. Tập B gồm 99 bài lớn: la21--40, orb01--10, abz5--9, swv01--10, yn1--4 và ta01--50, kích thước từ $10\times 10$ đến $30\times 20$. Dữ liệu lấy từ OR-Library và JSPLIB\footnote{\url{https://github.com/tamy0612/JSPLIB}}, mỗi tệp có mã SHA-256 để kiểm tra. Giá trị tham chiếu BKS lấy từ bản chụp metadata của JSPLIB ngày 31/10/2026; theo bản chụp này, 46 bài của tập B chưa có tối ưu và BKS chỉ là cận trên. Trong các bảng và hình, BKS là mốc tham chiếu lấy từ bản chụp này. Riêng ta24, nhóm dùng lịch 1646 do nhóm tìm được, so với 1647 trong bản chụp và tối ưu 1644 đã công bố~\citep{coupvent2025}.
+
+\paragraph{Kiểm tra giá trị tham chiếu} Nhóm không coi bản chụp là đúng tuyệt đối mà đối chiếu nó với kết quả của chính mình. Một cận trên kiểm tra được trực tiếp vì chỉ cần một lịch hợp lệ, nên nhóm chỉ hạ mốc tham chiếu khi có lịch tự kiểm tra được. Ở ta24, CPLEX CP tìm được lịch 1646, thấp hơn BKS 1647 của JSPLIB; lịch này đã qua bộ kiểm tra lịch ở mục~\ref{sec:model} như mọi lịch khác và được kiểm lại thêm một lần từ log, nên nhóm dùng 1646 làm mốc. Ngoài ta24, không lần chạy nào cho lịch ngắn hơn BKS hay cận dưới lớn hơn một giá trị tối ưu đã ghi. Bản chụp JSPLIB chưa cập nhật các kết quả mới. Đối chiếu riêng họ Taillard với bảng cận tổng hợp của \citet{coupvent2025} cho thấy trong 46 bài mà bản chụp chưa ghi nhận tối ưu, 14 bài đã có tối ưu công bố, và 24 bài của tập B có cận trên công bố thấp hơn bản chụp. Mọi lịch và cận dưới của nhóm trên các bài ta đều nằm trong các cận công bố này. Với abz9 và yn1, JSPLIB ghi cận $[661,679]$ và $[826,885]$, còn yếu hơn cận mà \citet{koshimura2010} đã dẫn từ tài liệu ($[662,678]$ và $[846,884]$); Koshimura et al. công bố 678 và 884 là tối ưu. Riêng câu hỏi $C_{\max}\le 677$ của abz9 trong chứng minh đó đã mất 457\,021 giây CPU và không kèm chứng chỉ để kiểm lại, nên nhóm không tự xác nhận được cận dưới. Hai bài này vẫn được tính là chưa có tối ưu và dùng BKS của JSPLIB.
+
+\paragraph{Cận dùng chung} $LB_0$ và $UB_0$ được tính một lần cho mọi bài (thuật toán tham lam chạy 5 giây với seed 0) và lưu trong một tệp chung. Mọi phương pháp đọc cùng tệp này; mã SHA-256 của tệp được ghi kèm từng tệp kết quả để bảo đảm không bài nào bị tính lại cận giữa các phương pháp.
+
+\paragraph{Cấu hình} Mỗi cấu hình được giới hạn 600 giây và một luồng. Thời gian tính cả đọc dữ liệu, đọc cận, xây mô hình và giải; không tính thời gian tham lam tìm $UB_0$ vì đã tính trước. Một tiến trình giám sát dừng lần chạy nếu quá hạn. Các cấu hình gồm:
+\begin{itemize}
+\item Tập A: E1 và E2 với bốn chiến lược và ba SAT solver (552 lần chạy); E3 với sáu kiểu AMO, incremental, CaDiCaL (138 lần); E4 với incremental, CaDiCaL (23 lần).
+\item Tập B: E1, E2 và E4 với incremental, CaDiCaL (297 lần). Chạy đủ 24 cấu hình SAT như tập A trên 99 bài có thể mất tới 396 giờ máy nếu mọi lần chạy dùng hết 600\,s, nên nhóm chỉ chọn một chiến lược và một solver. Lựa chọn incremental và CaDiCaL được chốt trước khi có kết quả tập A; CaDiCaL cũng là solver mà \citet{nguyen2026} dùng (bản 1.9.5 qua PySAT). E3 và E4 chạy cùng cấu hình này để so sánh được với E1 và E2 trong cùng điều kiện.
+\item Cả hai tập: CP-SAT, CPLEX CP, Gurobi và CPLEX MIP (488 lần). Bốn bộ giải này còn được chạy trên 40 bài lớn hơn (swv11--20, ta51--80); kết quả có trong kho mã nguồn nhưng không dùng để so sánh vì SAT không chạy các bài đó. Lý do là kích thước encoding: phần lớn mệnh đề của E1 nằm ở các cặp bước cùng máy, tỉ lệ với $m\,n(n-1)\,UB_0$. Trong tập B, encoding E1 lớn nhất ở ta41 ($30\times 20$): 52,3 triệu mệnh đề và mất 59\,s để encode. Ước theo tỉ lệ này, ta51 ($50\times 15$) cần khoảng 140 triệu mệnh đề và ta71 ($100\times 20$) khoảng 1,4 tỉ.
+\item Mười bài khó (ft20, la07, la21, la27, la29, abz7, abz9, swv02, yn1, ta31) chạy thêm với giới hạn 3600 giây: E1 và E2 incremental CaDiCaL, hai bộ giải CP và Gurobi. Cả mười bài đều thuộc số bài mà E1 incremental chưa chứng minh được tối ưu sau 600 giây. ft20 và la07 là hai bài duy nhất như vậy trong tập A. Tám bài còn lại lấy từ các họ la, abz, swv, yn và ta của tập B, trong đó abz9 và yn1 là hai bài \citet{koshimura2010} đã giải bằng SAT.
+\end{itemize}
+Mỗi lần chạy có một trong bốn trạng thái: OPT (đã chứng minh tối ưu), FEAS (có lịch nhưng chưa chứng minh tối ưu), NOSOL (chưa có lịch) và ERR (lỗi hoặc lịch không hợp lệ). Không lần chạy nào trong kết quả cuối có trạng thái ERR.
+
+\section{Kết quả thực nghiệm và thảo luận}\label{sec:results}
+Mục này trả lời lần lượt bốn câu hỏi ở mục~\ref{sec:rq}, sau đó phân tích riêng bài la07 và nêu các hạn chế. Kết quả cho thấy SAT gặp ba điểm nghẽn: cách viết ràng buộc máy trong encoding (mục~\ref{sec:res-enc}), vòng lặp tìm makespan (mục~\ref{sec:res-strat}) và khả năng chứng minh cận dưới (mục~\ref{sec:la07}).
+
+\subsection{E1, E2 và E4: vai trò của biến thứ tự trên máy}\label{sec:res-enc}
+Trên tập A (Bảng~\ref{tab:e124A}), E1, E3-pairwise và E4 chứng minh tối ưu 21/23 bài, còn E2 được 20/23. Trên 20 bài mà cả bốn encoding đều giải xong, tổng thời gian là 124,5\,s với E1, 256,7\,s với E4, 416,0\,s với E3-pairwise và 899,0\,s với E2. Trên tập B (Bảng~\ref{tab:e124}), E1 chứng minh tối ưu 28/99 bài và cho lịch tốt nhất trong ba encoding ở cả 99 bài, còn E2 chỉ được 11/99 với độ lệch trung bình 4,82\,\%. Kích thước không giải thích được khác biệt này: E2 nhỏ hơn E1 gần một nửa, trung bình 8,48 triệu mệnh đề so với 15,59 triệu.
+
+\input{tables/tab_e124_A}
+\input{tables/tab_e124}
+
+E4 chỉ khác E2 ở ràng buộc máy, nên so sánh E2 với E4 cho thấy riêng tác động của yếu tố này. Trên tập B, E4 chứng minh tối ưu 22 bài, so với 11 bài của E2 và 28 bài của E1. Như vậy, E4 thu hẹp $(22-11)/(28-11) \approx 65\,\%$ chênh lệch giữa E2 và E1 theo số bài chứng minh tối ưu. Độ lệch trung bình giảm từ 4,82\,\% ở E2 xuống 3,33\,\% ở E4. E4 cho lịch tốt hơn E2 ở 75 bài và kém hơn ở 11 bài, trong khi số mệnh đề chỉ tăng khoảng 9\,\%. Trên tập A, tổng thời gian trên 20 bài mà mọi encoding đều giải xong giảm từ 899\,s xuống 257\,s.
+
+Nhóm cho rằng nguyên nhân nằm ở cách lan truyền. Mệnh đề SAT-5 chỉ đẩy cận của $o'$ khi thời điểm bắt đầu của $o$ đã được gán chính xác ($S_{o,t}$ đúng). Theo chiều ngược, nếu đã biết $o'$ không thể xong trước $t$ và cũng không thể bắt đầu từ $t+p_o$ trở đi, SAT-5 loại thời điểm bắt đầu $t$ của $o$. Nhưng thông tin từng phần như ``$o$ bắt đầu không sớm hơn $t$'' không lan sang $o'$. Ở E4, khi $y_{o,o'}$ đã được gán, mệnh đề E4-a đẩy cận sớm nhất của $o'$ lên mỗi khi cận sớm nhất của $o$ tăng (Hình~\ref{fig:encoding}), giống lan truyền cận trên đồ thị tuyển. Hơn nữa, $y_{o,o'}$ là một literal duy nhất cho quyết định thứ tự, nên solver có thể rẽ nhánh và học mệnh đề trực tiếp trên thứ tự. Với SAT-5, cùng một lý do xung đột phải diễn đạt qua nhiều biến $S_{o,t}$ ở các thời điểm khác nhau, nên mệnh đề học được khó dùng lại. Đây là giải thích hợp lý với số liệu, nhóm chưa đo trực tiếp số lần lan truyền.
+
+Khoảng cách còn lại giữa E4 và E1 không đều giữa các họ bài (Hình~\ref{fig:e2e4}). Trên ta01--10, E4 thu hẹp độ lệch trung bình nhiều nhất (3,13 điểm phần trăm). E4 bằng E1 trên orb và gần bằng trên ta01--10 (0,43\,\%), nhưng gần như không cải thiện so với E2 trên swv (5,88\,\% so với 6,10\,\%) và ta31--50 (6,41\,\% so với 6,97\,\%). Phần còn lại đến từ các khác biệt khác của E1 (biến kết thúc, hai biến cho hai chiều thứ tự, miền thời gian) mà nhóm chưa tách riêng. Theo hiểu biết của nhóm, chưa có công bố nào so sánh trực tiếp order encoding của \citet{nguyen2026} với encoding kiểu Crawford trên JSSP cổ điển theo cách chỉ thay đúng một thành phần như E4.
+
+\begin{figure}[pos=!htbp]
+\centering
+\fig{fig_e2_e4.pdf}{0.82\textwidth}
+\caption{Ảnh hưởng của việc thay ràng buộc máy theo từng họ bài của tập B ($n$ là số bài). Trục ngang là độ lệch trung bình của makespan so với E1, mốc 0 là E1. Điểm đỏ là E2, điểm xanh là E4; đoạn nối càng dài, E4 càng thu hẹp được độ lệch. Cột bên phải là mức giảm độ lệch tính bằng điểm phần trăm, các hàng xếp theo mức giảm này.}
+\label{fig:e2e4}
+\end{figure}
+
+\subsection{Chiến lược tối ưu và SAT solver}\label{sec:res-strat}
+Trên tập A (Bảng~\ref{tab:strategies}), incremental và bisect chứng minh tối ưu nhiều nhất (124/138), tiếp theo là lb\_up (122) và ub\_down (118). Incremental cũng nhanh nhất: trung bình 19,0\,s trên 118 bộ mà cả bốn chiến lược đều giải xong, so với 27,1\,s của bisect, 85,7\,s của lb\_up và 84,9\,s của ub\_down. Incremental và ub\_down dùng cùng quy tắc: sau mỗi lịch tìm được, hỏi tiếp với makespan của lịch đó trừ một. Dãy câu hỏi vẫn có thể khác nhau vì hai chiến lược có thể tìm ra những lịch khác nhau. Về cơ chế, incremental khác ub\_down ở chỗ giữ mệnh đề học được và không phải encode lại, nhưng phép đo hiện tại chưa tách được mỗi yếu tố đóng góp bao nhiêu vào mức chênh khoảng 4,5 lần. Bisect hỏi ít lần hơn nhưng mỗi lần phải encode lại.
+
+Ba SAT solver chứng minh tối ưu số lần gần như nhau, từ 162 đến 164 trên 184 lần chạy (Bảng~\ref{tab:solvers}), nhưng khác nhau về thời gian. Trên 161 bộ mà cả ba solver đều chứng minh tối ưu, Glucose nhanh nhất ở 121 bộ, với tổng thời gian 7\,083\,s so với 10\,053\,s của CaDiCaL và 11\,527\,s của CryptoMiniSat. Để so ba yếu tố trên cùng một tập, nhóm lấy 18 bài mà cả 24 cấu hình SAT (2 encoding, 4 chiến lược, 3 solver) đều chứng minh tối ưu. Trên tập này, tổng thời gian chênh khoảng 1,4 lần giữa Glucose và CaDiCaL, 2,0 lần giữa E1 và E2 (gộp mọi chiến lược và solver) và 4,5 lần giữa incremental và ub\_down. Như vậy trên 18 bài này, solver ảnh hưởng đến thời gian ít hơn encoding và chiến lược. Các cấu hình E3, E4 và mọi cấu hình SAT trên tập B chỉ chạy với CaDiCaL.
+
+\input{tables/tab_strategies}
+\input{tables/tab_solvers}
+
+Trên tập B, ở các lần chạy FEAS của cả ba encoding, mức giảm makespan trung bình mỗi lần gọi solver là 0,99 (Bảng~\ref{tab:step}). Trong 222 trên 236 lần chạy, số lần gọi chỉ chênh tối đa 2 so với tổng số đơn vị makespan đã giảm. Trong đó, 199 lần chạy có số lần gọi nhiều hơn số đơn vị đã giảm đúng 2, nghĩa là lần gọi đầu trả về lịch có makespan bằng $UB_0$, mỗi lần gọi sau giảm đúng 1 đơn vị và lần gọi cuối hết giờ. Hình~\ref{fig:calls} cho thấy hệ quả trên ta31. Từ $UB_0=2213$, E1 cần giảm 449 đơn vị để đạt tối ưu 1764. Với giới hạn 600\,s, E1 gọi solver 214 lần và giảm được 212 đơn vị. Ở lần chạy riêng với giới hạn 3600\,s, 264 lần gọi chỉ giảm được 262 đơn vị, còn cách tối ưu 187 đơn vị. Với incremental, cận dưới chỉ tăng ở lần gọi UNSAT cuối cùng, nên mọi lần chạy FEAS đều giữ nguyên $LB_0$.
+
+\input{tables/tab_step}
+
+\begin{figure}[pos=!htbp]
+\centering
+\fig{fig_calls.pdf}{0.82\textwidth}
+\caption{(A) Phân bố độ chênh tuyệt đối giữa số lần gọi solver và số đơn vị makespan đã giảm ($UB_0-C_{\max}$), tính trên từng lần chạy FEAS của E1, E2 và E4 ở tập B (600\,s). (B) Hai lần chạy E1 độc lập trên ta31 với giới hạn 600\,s và 3600\,s. Mỗi cột cao 449 đơn vị, từ $UB_0=2213$ xuống tối ưu 1764, gồm phần đã giảm (xanh) và phần còn cách tối ưu (xám).}
+\label{fig:calls}
+\end{figure}
+
+Chứng minh cận dưới bằng SAT không phải lúc nào cũng khó. Trên ft10, cả ba cấu hình E1 với lb\_up đều chứng minh được tối ưu 930 sau 275 lần UNSAT (446--580\,s). Với E2, lb\_up nâng cận dưới từ 655 lên 911--924 sau 256--269 lần UNSAT trong 600\,s. Trên la07, cả sáu cấu hình lb\_up và cả sáu cấu hình bisect đều hết 600\,s ngay ở lần gọi đầu tiên. Với lb\_up, giá trị thử là $C=869$ (cận dưới ban đầu). Với bisect, giá trị thử là $C=881$ (trung điểm lấy phần nguyên của đoạn $[869,894]$). Trên ft20, cả sáu cấu hình lb\_up đều dừng ở lần gọi đầu tại $C=1119$. Cả sáu cấu hình bisect đều tìm được lịch khả thi ngay lần đầu tại $C=1232$ và kết thúc sau 2 hoặc 3 lần gọi mà chưa chứng minh được tối ưu. Mục~\ref{sec:la07} phân tích cận dưới cho la07.
+
+\FloatBarrier
+\subsection{Kiểu AMO và kích thước encoding}\label{sec:res-amo}
+E3 với pairwise nhanh hơn E2 khoảng hai lần trên tập A (416\,s so với 899\,s) và có khoảng một nửa số mệnh đề (Bảng~\ref{tab:e124A}), nhưng vẫn chậm hơn E4. Trong sáu kiểu AMO (Bảng~\ref{tab:amo}), pairwise nhanh nhất dù có nhiều mệnh đề nhất, ladder đứng thứ hai, còn sequential counter có ít mệnh đề nhất nhưng chậm hơn. Commander, product và bitwise chỉ chứng minh tối ưu 20/23 bài và chậm nhất. Một cách giải thích là mỗi tập AMO chỉ gồm các bước có thể đang chạy trên máy tại thời điểm $t$, nên thường nhỏ và số mệnh đề tăng theo bậc hai của pairwise không thành gánh nặng. Pairwise không có biến phụ: một biến $R$ đúng làm các biến còn lại sai ngay, còn các kiểu khác phải lan truyền qua biến phụ và thêm biến cho solver rẽ nhánh. Kết quả này phù hợp với so sánh E1 và E2: số mệnh đề không phải thước đo tốt cho độ khó của encoding.
+
+\input{tables/tab_amo}
+
+\subsection{SAT so với CP và MIP}\label{sec:res-cpmip}
+Bảng~\ref{tab:methods} tóm tắt số bài chứng minh tối ưu và độ lệch so với BKS của SAT, CP và MIP. Thứ tự chung là CP mạnh nhất, SAT đứng giữa và MIP yếu nhất, giống kết luận của \citet{nguyen2026} cho JSPPR. Trên tập A, cả hai bộ giải CP chứng minh tối ưu 23/23 bài, SAT và Gurobi 21/23 bài, CPLEX MIP 19/23 bài và có 3 bài không có lời giải; hai bài SAT không chứng minh được là ft20 và la07. Trên tập B, CPLEX CP chứng minh tối ưu 42/99 bài với độ lệch 1,15\,\% so với BKS, CP-SAT 36/99 bài (2,80\,\%), SAT 28/99 bài (6,51\,\%), Gurobi 17/99 bài (7,40\,\%) và CPLEX MIP 11/99 bài (10,05\,\%, 10 bài không có lời giải). Với SAT, cấu hình tốt nhất trên tập B là E1 incremental CaDiCaL; gộp mọi cấu hình SAT không thêm bài nào.
+
+\input{tables/tab_methods}
+
+Hình~\ref{fig:cactus} so sánh E1 incremental CaDiCaL với cả bốn bộ giải CP và MIP trên hai tập. Trên tập B, CPLEX CP chứng minh tối ưu 25 bài trong 10 giây đầu và đạt 42 bài ở giây 127. Từ khoảng giây 30 đến giây 180, Gurobi chứng minh được nhiều bài hơn E1, nhưng đạt bài thứ 17 ở giây 218 rồi không tăng thêm. E1 đạt bài thứ 17 ở giây 194, sớm hơn Gurobi, rồi tăng lên 20 bài sau 300 giây và 28 bài sau 600 giây. Trên tập A, trong 5 giây đầu CPLEX CP đã giải cả 23 bài, CP-SAT 20 bài và Gurobi 17 bài.
+
+\begin{figure}[pos=!htbp]
+\centering
+\fig{fig_cactus.pdf}{0.92\textwidth}
+\caption{Thời gian chứng minh tối ưu của năm phương pháp trên tập A (A) và tập B (B), giới hạn 600\,s, một luồng; SAT là E1 incremental CaDiCaL. Với mỗi phương pháp, thời gian của các bài đã chứng minh tối ưu được sắp tăng dần, điểm thứ $k$ là thời gian của bài thứ $k$. Đường càng kéo dài sang phải và càng nằm thấp thì phương pháp càng mạnh. Trên tập B, hai bộ giải CP đạt 42 và 36 bài, SAT đạt 28 bài, Gurobi 17 bài và CPLEX MIP 11 bài.}
+\label{fig:cactus}
+\end{figure}
+
+Hình~\ref{fig:methods} tách số liệu của Bảng~\ref{tab:methods} theo từng bài của tập B. Độ lệch trung vị của lịch tốt nhất so với BKS là 0,40\,\% với CPLEX CP, 1,12\,\% với CP-SAT, 4,73\,\% với SAT, 5,08\,\% với Gurobi và 9,56\,\% với CPLEX MIP. SAT và Gurobi có trung vị gần nhau, nhưng so từng bài thì SAT cho lịch tốt hơn Gurobi ở 54 bài, kém hơn ở 32 bài và bằng nhau ở 13 bài.
+
+\begin{figure}[pos=!htbp]
+\centering
+\fig{fig_methods.pdf}{0.91\textwidth}
+\caption{SAT (E1 incremental CaDiCaL), CP và MIP trên 99 bài của tập B, giới hạn 600\,s. (A) Số bài theo trạng thái cuối; số trong cột là số bài OPT. (B) Độ lệch của lịch tốt nhất so với BKS: mỗi điểm là một bài, hộp thể hiện tứ phân vị, vạch trắng là trung vị, râu kéo dài tới điểm xa nhất trong phạm vi 1,5 lần khoảng tứ phân vị. CPLEX MIP chỉ có 89 điểm vì 10 bài không có lời giải.}
+\label{fig:methods}
+\end{figure}
+
+Tăng giới hạn lên 3600\,s không đổi thứ tự trên. Mười bài khó được chạy lại với giới hạn 3600\,s (Bảng~\ref{tab:3600}, Hình~\ref{fig:3600}). Số bài chứng minh tối ưu tăng từ 3 lên 8 với CPLEX CP, từ 2 lên 4 với CP-SAT và từ 0 lên 1 với SAT E1 (la21, sau 1315\,s); SAT E2 và Gurobi không chứng minh thêm bài nào. Năm bài CPLEX CP chứng minh tối ưu thêm cần từ 675\,s đến 2147\,s, đều vượt giới hạn 600\,s. Thêm thời gian giúp SAT cải thiện lịch nhiều nhất: E1 cho lịch tốt hơn ở 9/10 bài và độ lệch trung bình so với BKS giảm từ 4,76\,\% xuống 2,52\,\%, E2 giảm từ 9,13\,\% xuống 4,97\,\%. Gurobi cải thiện lịch ở 8 bài nhưng độ lệch chỉ giảm từ 5,52\,\% xuống 4,42\,\%, nên ở 3600\,s khoảng cách giữa SAT E1 và Gurobi rộng hơn ở 600\,s. Cận dưới của SAT gần như không đổi: với E1, cận chỉ tăng ở la21, bài được chứng minh tối ưu.
+
+\input{tables/tab_3600}
+
+\begin{figure}[pos=!htbp]
+\centering
+\fig{fig_3600.pdf}{0.80\textwidth}
+\caption{Độ lệch so với BKS của lịch tốt nhất trên mười bài khó khi tăng giới hạn từ 600\,s (điểm xanh) lên 3600\,s (điểm đỏ). Mỗi đoạn nối là một bài: đoạn xanh là lịch tốt hơn khi có thêm thời gian, đoạn đỏ là không cải thiện. Dòng dưới tên phương pháp là số bài chứng minh tối ưu ở 600\,s và 3600\,s.}
+\label{fig:3600}
+\end{figure}
+
+Khác biệt chính nằm ở cách suy luận trên máy. CP mô hình mỗi máy là một tài nguyên đơn với các bộ lọc riêng như timetabling, edge-finding và not-first/not-last~\citep{vilim2004,laborie2018}, nên suy ra được thứ tự bắt buộc giữa nhiều bước cùng lúc. CP-SAT còn kết hợp các bộ lọc này với học mệnh đề~\citep{ohrimenko2009}. SAT chỉ có mệnh đề trên từng cặp bước và từng thời điểm. MIP dùng ràng buộc big-M có nới lỏng tuyến tính yếu, nên cận dưới của Gurobi gần như không tăng: ở la07 vẫn là 869 sau 3600\,s, ở abz7 chỉ tăng từ 556 lên 567. Kết quả này khớp với quy tắc chọn phương pháp trong \citet[Mục~8.7]{to2026}: CP có lợi khi ràng buộc không chồng lấn là global constraint tự nhiên của bài toán, còn MIP chỉ có lợi khi nới lỏng tuyến tính cho cận tốt, điều không xảy ra với mô hình big-M cho JSSP.
+
+\FloatBarrier
+\subsection{Cận dưới: trường hợp la07}\label{sec:la07}
+la07 có tối ưu 890 và hai bộ giải CP chứng minh được trong chưa đến 1\,s (Bảng~\ref{tab:la07}). Mọi cấu hình SAT dùng incremental hoặc ub\_down đều tìm được lịch 890, nhưng không cấu hình nào chứng minh được tối ưu, kể cả hai cấu hình chạy 3600\,s. Gurobi cũng dừng ở cận 869. Vậy khó khăn của la07 nằm hoàn toàn ở cận dưới.
+
+Cận $LB_0=869$ là tải của máy nặng nhất. Cận này bỏ qua việc các bước trên máy đó không thể bắt đầu trước khi các bước trước nó trong job xong (head $r_o$) và còn phải chờ các bước sau nó trong job (tail $q_o$). Với mỗi máy và mỗi tập con khác rỗng $\Omega$ các bước trên máy đó~\citep{carlier1982},
+\begin{equation}
+C_{\max}\ \ge\ \min_{o\in\Omega} r_o+\sum_{o\in\Omega}p_o+\min_{o\in\Omega} q_o .
+\end{equation}
+Xét các tập dạng $\{o : r_o\ge r',\ q_o\ge q'\}$, cận này bằng 890 ở la07, đúng bằng tối ưu. Lập luận cụ thể rất đơn giản (Hình~\ref{fig:la07}): tổng thời gian xử lý trên máy M0 là 869 đơn vị, và bước nào trên M0 cũng còn ít nhất 21 đơn vị xử lý phía sau trong job của nó, nên $C_{\max}\ge 869+21=890$. Như vậy chứng minh tối ưu chỉ cần lập luận trên một máy: với $C\le 889$, các bước trên M0 không xếp vừa. Các bộ lọc một máy của CP như kiểm tra quá tải (overload checking) và edge-finding~\citep{vilim2004} thực hiện được đúng lập luận này, phù hợp với việc hai bộ giải CP chứng minh tối ưu trong chưa đến 1\,s; log không cho biết bộ lọc nào đã thực sự được dùng. Với SAT, đây là lập luận đếm: tổng thời gian của nhiều bước lớn hơn khoảng thời gian dành cho chúng. Lập luận này gần với nguyên lý chuồng bồ câu, vốn cần chứng minh resolution có kích thước mũ~\citep{haken1985}, mà CDCL thực chất tạo ra chứng minh resolution. Nhóm xem đây là giả thuyết hợp lý cho việc lb\_up không trả lời được câu hỏi $C=LB_0$ ở la07 và ft20, nhưng chưa chứng minh công thức cụ thể này khó.
+
+\begin{figure}[pos=!htbp]
+\centering
+\fig{fig_la07.pdf}{0.99\textwidth}
+\caption{Lịch la07 do E1 incremental tìm được. (A) M0 chạy liên tục đến thời điểm 869. (B) Bước cuối trên M0 thuộc job 7, dài 63 đơn vị và xong tại 869; sau đó job 7 chạy thêm 21 đơn vị trên M1 và hoàn tất tại 890. Với bất kỳ thứ tự nào trên M0, job chạy cuối trên máy này vẫn còn ít nhất 21 đơn vị xử lý phía sau. Vì vậy, 890 vừa là cận dưới vừa là makespan của lịch minh họa.}
+\label{fig:la07}
+\end{figure}
+
+Cận một máy tính được trong thời gian đa thức và chặt hơn $LB_0$ ở 11/23 bài của tập A và 85/99 bài của tập B; khoảng cách trung bình đến BKS giảm từ 6,85\,\% xuống 3,16\,\% (tập A) và từ 16,16\,\% xuống 6,19\,\% (tập B), xem Bảng~\ref{tab:lb}. Nhóm không dùng cận này trong thực nghiệm chính vì bộ cận đã được chốt chung cho mọi phương pháp trước khi chạy. Theo điều kiện dừng của incremental, mọi lần chạy la07 bằng incremental đều đã tìm được 890 nên sẽ kết thúc ở trạng thái OPT nếu dùng cận này. Tuy vậy, la07 là bài duy nhất được chứng minh tối ưu theo cách đó: trên tập B, lịch SAT tìm được vẫn còn cao hơn cận một máy, nên điểm nghẽn ở đó là vòng lặp tìm lịch chứ không chỉ là cận dưới.
+\input{tables/tab_la07}
+\input{tables/tab_lb}
+
+\FloatBarrier
+\subsection{Hạn chế và hướng phát triển}
+\begin{itemize}
+\item Mỗi cấu hình chỉ chạy một lần trên một máy ảo, nên chưa đo được độ dao động của thời gian. Các so sánh thời gian chỉ tính trên những bài mà mọi phương án đều chứng minh tối ưu.
+\item Trên tập B, SAT chỉ chạy incremental với CaDiCaL; E3 và ba chiến lược còn lại chỉ chạy trên tập A. Glucose nhanh hơn CaDiCaL trên tập A (Bảng~\ref{tab:solvers}) nhưng chưa được thử trên tập B, E3 và E4.
+\item Giới hạn 3600\,s chỉ áp dụng cho mười bài khó, với SAT E1, E2, hai bộ giải CP và Gurobi; CPLEX MIP và E4 không chạy ở giới hạn này.
+\item CaDiCaL được dừng bằng giới hạn conflict theo đợt thay vì ngắt đúng giờ, nên đợt cuối có thể chạy quá hạn một chút; kết quả của đợt đó bị bỏ nên có thể mất một lịch tìm được sát giờ.
+\item Giải thích về lan truyền ở E4 và về la07 là giả thuyết, chưa có số liệu đo trực tiếp như số lần lan truyền hay kích thước chứng minh.
+\item Độ lệch trên tập B tính theo BKS của bản chụp JSPLIB (trừ ta24), không phải tối ưu đã chứng minh ở mọi bài. Thay mốc của 50 bài ta bằng cận trên của \citet{coupvent2025}, độ lệch trung bình của cả năm phương pháp tăng khoảng 0,1 điểm phần trăm (CPLEX CP từ 1,15\,\% lên 1,24\,\%, SAT E1 từ 6,51\,\% lên 6,62\,\%) và thứ tự giữa các phương pháp giữ nguyên. Nhóm chưa đối chiếu các họ bài khác và chưa kiểm lại độc lập các chứng minh tối ưu đã công bố, như của abz9 và yn1.
+\end{itemize}
+Các thí nghiệm tiếp theo có thể tách riêng ảnh hưởng của biến kết thúc và miền thời gian giữa E4 và E1. Với vòng incremental, dùng giả định cho $A(C)$ sẽ cho phép thử cận theo kiểu chia đôi mà vẫn giữ mệnh đề đã học. Với các bài như la07, có thể lấy cận một máy làm $LB_0$ hoặc bổ sung các mệnh đề suy ra từ edge-finding.
+\section{Kết luận}\label{sec:conclusion}
+Trong thực nghiệm trên 122 bài JSSP cổ điển, E1 (Crawford) là encoding SAT mạnh nhất. Trên 99 bài của tập B, E1 chứng minh tối ưu 28 bài, còn E2 chứng minh được 11 bài dù có số mệnh đề chỉ bằng khoảng một nửa E1. Chỉ thay ràng buộc máy của E2 bằng biến thứ tự đã giúp E4 đạt 22 bài, thu hẹp khoảng hai phần ba chênh lệch.
+
+Trên tập A, incremental và bisect cùng chứng minh tối ưu 124/138 cấu hình. Incremental có thời gian trung bình thấp nhất trên 118 cấu hình mà cả bốn chiến lược đều chứng minh tối ưu. Ba SAT solver cho số lần chứng minh tối ưu gần nhau; Glucose nhanh nhất, nhưng chênh lệch giữa các solver nhỏ hơn chênh lệch giữa các chiến lược và giữa các encoding. Trong sáu kiểu AMO theo từng thời điểm, pairwise nhanh nhất dù sinh nhiều mệnh đề nhất.
+
+Trên tập B, hai bộ giải CP chứng minh tối ưu nhiều bài hơn SAT, còn hai bộ giải MIP chứng minh được ít bài hơn SAT. Vòng incremental chỉ giảm makespan khoảng một đơn vị mỗi lần gọi. Ở la07, SAT đã tìm được lịch có makespan 890 nhưng hết giờ trước khi chứng minh được tối ưu. Hai kết quả này gợi ý thử bước nhảy lớn hơn khi tìm lịch và khai thác cận một máy khi chứng minh tối ưu.
+
+\let\bodysectionfont\sectionfont
+\renewcommand{\sectionfont}{\ssectionfont}
+\section*{Data Availability}
+Mã nguồn và dữ liệu thực nghiệm được công bố tại \href{https://github.com/hsrassiw/jssp-sat}{\nolinkurl{github.com/hsrassiw/jssp-sat}}. Thư mục \texttt{data/} chứa các bài benchmark kèm mã SHA-256, BKS và cận $LB_0$, $UB_0$. Thư mục \texttt{results/} chứa CSV, log và thông tin môi trường của từng đợt chạy. Script \texttt{scripts/make\_tables.py} sinh lại mọi bảng kết quả trong bài từ các CSV này.
+
+Lệnh sau chạy lại E1 incremental với CaDiCaL trên bài la21.
+
+{\small\ttfamily\raggedright
+python -m src.common.batch --instances~la21 --methods~SAT --encodings~E1
+--strategies~incremental --sat-solvers~cadical --time-limit~600 --csv~results/x.csv\par}
+Tệp license của Gurobi và CPLEX không có trong kho mã nguồn; muốn chạy lại MIP và CPLEX CP cần license riêng.
+
+\section*{Tuyên bố sử dụng AI tạo sinh}
+Trong quá trình thực hiện, nhóm dùng Claude (Anthropic) để hỗ trợ tìm và đối chiếu tài liệu tham khảo, trình bày các hình vẽ, cùng với tinh chỉnh câu chữ của bài báo. Nhóm đã kiểm tra lại nội dung do công cụ này tạo ra và chịu hoàn toàn trách nhiệm về nội dung bài báo.
+\bibliographystyle{cas-model2-names}
+\bibliography{refs}
+
+\bigskip
+\let\sectionfont\bodysectionfont
+\section*{Phụ lục. Nguồn cài đặt và phân công công việc}
+\subsection*{Các mô-đun có sử dụng tài liệu hoặc thư viện bên ngoài}
+\begingroup
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Mô-đun} & \textbf{Nguồn và phần nhóm triển khai} \\
+\midrule
+SAT E1, E2, E4 &
+E1 sinh mệnh đề theo tám luật của \citet{koshimura2010}, dựa trên \citet{crawford1994}. E2 chuyển order encoding của \citet{nguyen2026} sang JSSP cổ điển, giữ các ràng buộc SAT-1 đến SAT-5. Ở E4, nhóm thay ràng buộc máy của E2 bằng biến thứ tự theo luật R8 của Crawford. \\
+\addlinespace
+SAT E3 và AMO &
+Trong \texttt{e3\_amo.py}, nhóm dùng \texttt{CardEnc.atmost} của PySAT~\citep{ignatiev2018} cho pairwise, sequential counter, bitwise và ladder. Trong \texttt{amo.py}, nhóm cài commander theo \citet{klieber2007} và product theo \citet{chen2010}. \\
+\addlinespace
+Cận và tối ưu SAT &
+\texttt{bounds.py} chuyển Algorithm~1 của \citet{nguyen2026} sang JSSP cổ điển để tìm cận trên. Trong \texttt{strategies.py}, vòng incremental dựa trên Algorithm~2 của cùng bài. Nhóm viết vòng điều khiển và giới hạn thời gian, gọi CaDiCaL và Glucose qua PySAT, gọi CryptoMiniSat qua \texttt{pycryptosat}. \\
+\addlinespace
+Mô hình CP &
+Hai mô-đun trong \texttt{src/cp/} dùng biến khoảng và ràng buộc không chồng lấn trên máy, như trong ví dụ JSSP của \href{https://developers.google.com/optimization/scheduling/job_shop}{Google OR-Tools} và \href{https://ibmdecisionoptimization.github.io/docplex-doc/cp/visu.job_shop_basic.py.html}{IBM DOcplex}. Nhóm đặt miền thời gian từ cận chung, cấu hình chạy một luồng và trích xuất lịch để kiểm tra. \\
+\addlinespace
+Mô hình MIP &
+\texttt{bigm.py} xây dựng mô hình theo \citet{manne1960} và tính big-$M$ riêng cho từng chiều thứ tự từ miền thời gian. Hai mô-đun trong \texttt{src/mip/} chuyển mô hình chung sang API Python của Gurobi và CPLEX. \\
+\addlinespace
+Dữ liệu và hình &
+Nhóm nhập benchmark từ OR-Library~\citep{beasley1990} và JSPLIB. Script \texttt{make\_tables.py} tổng hợp CSV và tính cận một máy theo \citet{carlier1982}. Script \texttt{make\_figures.py} vẽ biểu đồ thực nghiệm bằng các hàm của cnsplots (lineplot, stackplot, boxplot, stripplot, dumbbellplot, barplot, scatterplot) trên bố cục multipanel của thư viện. Đồ thị tuyển và lịch Gantt không có hàm sẵn nên vẽ bằng Matplotlib trên panel của cnsplots. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\subsection*{Bảng phân công công việc}
+\begingroup
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Công việc thực hiện} \\
+\midrule
+Phạm Minh Nghĩa &
+Xây dựng khung chạy chung và giao diện cho các SAT encoding. Cài E2, E3, \href{https://github.com/hsrassiw/jssp-sat/commit/6fb8ed70d24a574478df8441a71a71dcd21bdf30}{E4 và kiểm thử}, hai kiểu AMO commander và product, cùng bốn chiến lược tối ưu. Tích hợp các SAT solver, xử lý ngắt khi hết giờ và lưu nghiệm tốt nhất. Viết và hoàn thiện báo cáo của nhóm. \\
+\addlinespace
+Nguyễn Tiến Quang &
+Cài \href{https://github.com/hsrassiw/jssp-sat/commit/7f2e3313616c78c8d61f6771f49959ecc1c6b3f3}{E1 theo tám luật Crawford}, gồm phần sinh mệnh đề và giải mã lịch. Xây dựng mô hình CP-SAT và CPLEX CP Optimizer, cấu hình chạy một luồng và trích xuất lịch. Viết \href{https://github.com/hsrassiw/jssp-sat/commit/c1802eeac9b9f100efcd04389b0adf37727138ed}{\texttt{plot\_result.py}} trên nhánh \texttt{quang} để tổng hợp CSV, lập bảng, vẽ biểu đồ cactus và lịch Gantt. Soạn slide cho phần thuyết trình. \\
+\addlinespace
+Lại Tùng Lâm &
+Chuẩn bị benchmark, bộ đọc dữ liệu, cận và bộ kiểm tra lịch. Dựng \href{https://github.com/hsrassiw/jssp-sat/commit/cd03db0598b4af5587dde7637bd407af198cece7}{khung báo cáo LaTeX ban đầu} theo mẫu Elsevier. Cài \href{https://github.com/hsrassiw/jssp-sat/commit/ac427bfdba4d2508520ef9ab93037784067e8f85}{mô hình big-$M$ và công cụ chạy theo lô} cho thực nghiệm. Chuẩn bị môi trường EC2, chạy các cấu hình và tập hợp tệp kết quả trên nhánh \texttt{ketqua}. Thuyết trình về phương pháp và kết quả thực nghiệm của nhóm. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{document}
