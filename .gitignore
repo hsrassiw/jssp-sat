@@ -18,3 +18,17 @@ gurobi.lic
 *.lock
 
 .venv312/
+
+# Hình và bảng báo cáo
+/report/figures/
+/report/tables/
+
+# file sinh LaTeX
+report/*.abs
+report/*.aux
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.fls
+report/*.fdb_latexmk
+report/*.xdv

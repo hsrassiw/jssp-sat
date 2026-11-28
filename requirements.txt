@@ -6,3 +6,4 @@ ortools==9.15.6755
 gurobipy==13.0.3
 docplex>=2.30
 cplex==22.2.0.0
+cnsplots==0.8.0

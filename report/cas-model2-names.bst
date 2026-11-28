@@ -218,6 +218,10 @@ FUNCTION {space.word}
 FUNCTION {bbl.and}
 { "and"}
 
+% nhóm BTL2
+FUNCTION {bbl.and.label}
+{ "và"}
+
 FUNCTION {bbl.etal}
 { "et~al." }
 
@@ -1364,7 +1368,7 @@ FUNCTION {format.lab.names}
             {
               " " * bbl.etal *
             }
-            { bbl.and space.word * s #2 "{vv~}{ll}" format.name$
+            { bbl.and.label space.word * s #2 "{vv~}{ll}" format.name$
               * }
           if$
         }
