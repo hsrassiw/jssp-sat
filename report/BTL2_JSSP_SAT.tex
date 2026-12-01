@@ -127,14 +127,14 @@ Các mục~\ref{sec:related}--\ref{sec:methods} trình bày nghiên cứu liên 
 
 \paragraph{SAT} \citet{crawford1994} sớm đưa JSSP về SAT, với biến thứ tự giữa hai bước và biến thời điểm bắt đầu. \citet{koshimura2010} phát biểu lại encoding này thành tám luật, giải lần lượt các câu hỏi $C_{\max}\le N$ với $N$ tăng dần, và công bố tối ưu của abz9 (678) và yn1 (884). \citet{tamura2009} đề xuất order encoding tổng quát cho bài toán ràng buộc tuyến tính hữu hạn và dùng nó để giải các bài lập lịch open-shop. \citet{nguyen2026} dùng order encoding cùng biến thời điểm bắt đầu chính xác cho JSSP có ràng buộc công suất, và tối ưu bằng cách thêm dần mệnh đề đơn vào cùng một solver, tận dụng khả năng giải incremental của SAT solver~\citep{een2003}. Ràng buộc at-most-one có nhiều cách mã hóa: pairwise, sequential counter~\citep{sinz2005}, bitwise~\citep{frisch2010}, ladder~\citep{gent2004}, commander~\citep{klieber2007} và product~\citep{chen2010}. Chuyên khảo của \citet{to2026} tổng hợp các họ encoding này (Chương~3), order encoding (Mục~7.6) và các mô hình SAT cho lập lịch (Chương~8) theo cùng một khung so sánh.
 \section{Mô hình bài toán và tiền xử lý}\label{sec:model}
-Cho $n$ job và $m$ máy. Job $j$ gồm các bước $(j,0),\dots,(j,m_j-1)$ phải làm theo đúng thứ tự. Bước $(j,k)$ chạy trên máy $\mu_{j,k}$ trong $p_{j,k}$ đơn vị thời gian, không được ngắt; mọi $p_{j,k}$ là số nguyên không âm. Gọi $s_{j,k}$ là thời điểm bắt đầu, nhận giá trị nguyên không âm. Khi viết gọn, $a$ và $b$ ký hiệu các bước. Lịch hợp lệ khi
+Cho $n$ job và $m$ máy. Job $j$ gồm các bước $(j,0),\dots,(j,m_j-1)$ phải làm theo đúng thứ tự. Bước $(j,k)$ chạy trên máy $\mu_{j,k}$ trong $p_{j,k}$ đơn vị thời gian, không được ngắt; mọi $p_{j,k}$ là số nguyên không âm. Gọi $s_{j,k}$ là thời điểm bắt đầu, nhận giá trị nguyên không âm. Để viết gọn, bước $(j,k)$ còn được ký hiệu là $o$ (bước thứ hai là $o'$), khi đó $p_o=p_{j,k}$, $\mu_o=\mu_{j,k}$, $s_o=s_{j,k}$; $\ell_j=(j,m_j-1)$ là bước cuối của job $j$. Lịch hợp lệ khi
 \begin{align}
 &s_{j,k+1}\ge s_{j,k}+p_{j,k}, && \forall j,\ 0\le k<m_j-1, \quad\text{(thứ tự trong job)}\\
-&s_{a}\ge s_{b}+p_{b}\ \lor\ s_{b}\ge s_{a}+p_{a}, && \forall a\neq b,\ \mu_a=\mu_b, \quad\text{(không trùng máy)}
+&s_{o'}\ge s_{o}+p_{o}\ \lor\ s_{o}\ge s_{o'}+p_{o'}, && \forall o\neq o',\ \mu_o=\mu_{o'}, \quad\text{(không trùng máy)}
 \end{align}
-và mục tiêu là cực tiểu $C_{\max}=\max_j\,(s_{j,m_j-1}+p_{j,m_j-1})$. Một job có thể đi qua cùng một máy nhiều lần và thời gian xử lý có thể bằng 0 (bài orb07 có một bước như vậy). Mọi lịch do các phương pháp trả về đều được kiểm tra lại hai điều kiện trên bằng một bộ kiểm tra độc lập trước khi ghi kết quả.
+và mục tiêu là cực tiểu $C_{\max}=\max_j\,(s_{\ell_j}+p_{\ell_j})$. Một job có thể đi qua cùng một máy nhiều lần và thời gian xử lý có thể bằng 0 (bài orb07 có một bước như vậy). Mọi lịch do các phương pháp trả về đều được kiểm tra lại hai điều kiện trên bằng một bộ kiểm tra độc lập trước khi ghi kết quả.
 
-Hình~\ref{fig:example} minh họa một bài gồm 3 job và 3 máy: J0 $=(\mathrm{M0},3),(\mathrm{M1},2),(\mathrm{M2},2)$, J1 $=(\mathrm{M0},2),(\mathrm{M2},1),(\mathrm{M1},4)$ và J2 $=(\mathrm{M1},4),(\mathrm{M2},3),(\mathrm{M0},1)$. Trong đồ thị tuyển (disjunctive graph), mỗi bước là một nút, cung liền nối hai bước liên tiếp trong job và cạnh nét đứt nối hai bước cùng máy. Chọn hướng cho mọi cạnh nét đứt mà không tạo chu trình tương đương với chọn thứ tự trên các máy, và mỗi cách chọn cho một lịch. Xếp các job theo thứ tự J0, J1, J2 trên mọi máy cho makespan 20; thứ tự tốt nhất cho makespan 11, chỉ hơn tổng tải 10 của máy M1 một đơn vị. E1 và E4 ở mục~\ref{sec:methods} biểu diễn trực tiếp hướng của cạnh nét đứt bằng biến thứ tự, còn E2 và E3 chỉ dùng biến thời gian.
+Hình~\ref{fig:example} minh họa một bài gồm 3 job và 3 máy: J0 $=(\mathrm{M0},3),(\mathrm{M1},2),(\mathrm{M2},2)$, J1 $=(\mathrm{M0},2),(\mathrm{M2},1),(\mathrm{M1},4)$ và J2 $=(\mathrm{M1},4),(\mathrm{M2},3),(\mathrm{M0},1)$. Trong đồ thị tuyển (disjunctive graph), mỗi bước là một nút, cung liền nối hai bước liên tiếp trong job và cạnh nét đứt nối hai bước cùng máy. Chọn hướng cho mọi cạnh nét đứt mà không tạo chu trình tương đương với chọn thứ tự trên các máy, và mỗi cách chọn cho một lịch. Xếp các job theo thứ tự J0, J1, J2 trên mọi máy cho makespan 20; thứ tự tốt nhất cho makespan 11, chỉ hơn tổng tải 10 của máy M1 một đơn vị. E1 và E4 (mục~\ref{sec:methods}) biểu diễn trực tiếp hướng cạnh nét đứt bằng biến thứ tự, còn E2, E3 chỉ dùng biến thời gian.
 
 \begin{figure}[pos=!htbp]
 \centering
@@ -147,35 +147,35 @@ Cận dưới là giá trị lớn nhất giữa tổng thời gian của một 
 \subsection{Miền thời gian}\label{sec:domain}
 Với horizon $H$ (thời điểm muộn nhất mà mọi bước phải xong), các miền được tính chỉ từ thứ tự trong job:
 \begin{align}
-ES_{j,k}&=\sum_{r<k}p_{j,r}, & LS_{j,k}&=H-\sum_{r\geq k}p_{j,r}.\label{eq:domain}
+ES_{j,k}&=\sum_{u<k}p_{j,u}, & LS_{j,k}&=H-\sum_{u\geq k}p_{j,u}.\label{eq:domain}
 \end{align}
-Nếu $ES_{j,k}>LS_{j,k}$ thì horizon đó bất khả thi.
+Nếu $ES_{j,k}>LS_{j,k}$ thì horizon đó bất khả thi. Bốn encoding dùng chung $H$: chiến lược incremental lấy $H=UB_0$, ba chiến lược encode lại lấy $H=C$ khi hỏi $C_{\max}\le C$ (mục~\ref{sec:strategies}).
 \section{Các phương pháp giải}\label{sec:methods}
 \subsection{Encoding E1}\label{sec:e1}
-E1 là encoding của \citet{crawford1994} theo cách phát biểu tám luật của \citet{koshimura2010}. Ký hiệu $O^l_i$ là bước $i$ của job $l$, $p^l_i$ là thời gian xử lý, $L$ là horizon (đóng vai trò như $H$ ở mục~\ref{sec:domain}). Với $t\in[0,L]$, E1 dùng ba loại biến:
+E1 là encoding của \citet{crawford1994} theo cách phát biểu tám luật của \citet{koshimura2010}. Nhóm viết E1 bằng ký hiệu ở mục~\ref{sec:model}; \citet{koshimura2010} viết bước là $O^l_i$ và horizon là $L$. E1 dùng ba loại biến, hai loại đầu với mọi $t\in[0,H]$:
 \begin{itemize}
-\item $sa^l_{i,t}$: $O^l_i$ bắt đầu tại $t$ hoặc muộn hơn;
-\item $eb^l_{i,t}$: $O^l_i$ kết thúc tại $t$ hoặc sớm hơn;
-\item $pr^{l,k}_{i,j}$: $O^l_i$ chạy xong trước khi $O^k_j$ bắt đầu.
+\item $sa_{o,t}$: $o$ bắt đầu tại $t$ hoặc muộn hơn;
+\item $eb_{o,t}$: $o$ kết thúc tại $t$ hoặc sớm hơn;
+\item $pr_{o,o'}$: $o$ chạy xong trước khi $o'$ bắt đầu.
 \end{itemize}
-Gọi $r^l_i=\sum_{u<i}p^l_u$ (head) và $q^l_i=\sum_{u>i}p^l_u$ (tail). Tám luật là:
+Với $o=(j,k)$, gọi head $r_o=\sum_{u<k}p_{j,u}$ và tail $q_o=\sum_{u>k}p_{j,u}$ là tổng thời gian các bước đứng trước và đứng sau $o$ trong job. Tám luật là:
 \begin{align}
-&pr^{l,l}_{i,i+1}, \tag{R1}\\
-&pr^{l,k}_{i,j}\lor pr^{k,l}_{j,i}, \quad \text{với } O^l_i, O^k_j \text{ cùng máy},\ l\neq k, \tag{R2}\\
-&sa^l_{i,\,r^l_i}, \tag{R3}\\
-&eb^l_{i,\,L-q^l_i}, \tag{R4}\\
-&\neg sa^l_{i,t}\lor sa^l_{i,t-1}, \tag{R5}\\
-&\neg eb^l_{i,t}\lor eb^l_{i,t+1}, \tag{R6}\\
-&\neg sa^l_{i,t}\lor\neg eb^l_{i,\,t+p^l_i-1}, \tag{R7}\\
-&\neg sa^l_{i,t}\lor\neg pr^{l,k}_{i,j}\lor sa^k_{j,\,t+p^l_i}. \tag{R8}
+&pr_{(j,k),(j,k+1)}, \tag{R1}\\
+&pr_{o,o'}\lor pr_{o',o}, \quad \text{với } o, o' \text{ cùng máy, thuộc hai job khác nhau}, \tag{R2}\\
+&sa_{o,\,r_o}, \tag{R3}\\
+&eb_{o,\,H-q_o}, \tag{R4}\\
+&\neg sa_{o,t}\lor sa_{o,t-1}, \tag{R5}\\
+&\neg eb_{o,t}\lor eb_{o,t+1}, \tag{R6}\\
+&\neg sa_{o,t}\lor\neg eb_{o,\,t+p_o-1}, \tag{R7}\\
+&\neg sa_{o,t}\lor\neg pr_{o,o'}\lor sa_{o',\,t+p_o}. \tag{R8}
 \end{align}
-Luật R1 và R2 chọn thứ tự; R3 và R4 đặt thời điểm bắt đầu sớm nhất và kết thúc muộn nhất; R5 và R6 là tính đơn điệu; R7 nối thời điểm bắt đầu với thời điểm kết thúc; R8 phát biểu rằng nếu $O^l_i$ đứng trước $O^k_j$ thì $O^k_j$ bắt đầu sau khi $O^l_i$ xong. Luật R8 dùng chung cho thứ tự trong job và thứ tự trên máy. Các luật R5--R8 chỉ sinh mệnh đề khi mọi chỉ số thời gian trong mệnh đề nằm trong $[0,L]$. Điều kiện $C_{\max}\le C$ được thêm bằng các mệnh đề đơn $eb^l_{i,C}$ và $\neg sa^l_{i,\,C-p^l_i+1}$, với $O^l_i$ là bước cuối của job $l$. Thời điểm bắt đầu của $O^l_i$ là $t$ lớn nhất có $sa^l_{i,t}$ đúng.
+Luật R1 và R2 chọn thứ tự; R3 và R4 đặt thời điểm bắt đầu sớm nhất và kết thúc muộn nhất; R5 và R6 là tính đơn điệu; R7 nối thời điểm bắt đầu với thời điểm kết thúc; R8 phát biểu rằng nếu $o$ đứng trước $o'$ thì $o'$ bắt đầu sau khi $o$ xong. Luật R8 dùng chung cho thứ tự trong job và thứ tự trên máy. Các luật R5--R8 chỉ sinh mệnh đề khi mọi chỉ số thời gian trong mệnh đề nằm trong $[0,H]$. Điều kiện $C_{\max}\le C$ được thêm bằng các mệnh đề đơn $eb_{\ell_j,C}$ và $\neg sa_{\ell_j,\,C-p_{\ell_j}+1}$ cho mỗi job $j$. Thời điểm bắt đầu của $o$ là $t$ lớn nhất có $sa_{o,t}$ đúng.
 
-Khác với E2, E1 tạo biến trên toàn bộ $[0,L]$ thay vì chỉ trong miền $[ES,LS]$, và mỗi cặp bước cùng máy có hai biến thứ tự. Với $L=665$ cho abz9 và $L=884$ cho yn1, cài đặt của nhóm cho đúng số biến và số mệnh đề trong bảng của \citet{koshimura2010} (405\,580 biến, 4\,429\,756 mệnh đề và 715\,980 biến, 7\,882\,558 mệnh đề).
+Theo~\eqref{eq:domain}, $r_o=ES_o$ và $H-q_o=LS_o+p_o$, nên R3 và R4 buộc thời điểm bắt đầu của $o$ nằm trong miền $[ES_o,LS_o]$. Tuy vậy E1 vẫn tạo biến trên toàn bộ $[0,H]$ chứ không chỉ trong miền, và mỗi cặp bước cùng máy có hai biến thứ tự. Với $H=665$ cho abz9 và $H=884$ cho yn1, cài đặt của nhóm cho đúng số biến và số mệnh đề trong bảng của \citet{koshimura2010} (405\,580 biến, 4\,429\,756 mệnh đề và 715\,980 biến, 7\,882\,558 mệnh đề).
 \subsection{Encoding E2}\label{sec:e2}
 E2 dựa trên order encoding của \citet{nguyen2026}, vốn được đề xuất cho JSSP có ràng buộc công suất điện thay đổi theo thời gian (JSPPR). Bài toán của nhóm là JSSP cổ điển nên chỉ giữ các ràng buộc SAT-1 đến SAT-5 về thời điểm bắt đầu, thứ tự trong job và không trùng máy; các ràng buộc SAT-6 đến SAT-8 về pha tiêu thụ điện và giới hạn công suất được bỏ.
 
-Ký hiệu $o=(j,k)$ là bước $k$ của job $j$, $p_o$ là thời gian xử lý, $\mu_o$ là máy của bước đó và $[ES_o,LS_o]$ là miền bắt đầu tính ở mục~\ref{sec:domain}. Horizon $H$ lấy bằng cận trên $UB_0$ ở mục~\ref{sec:bounds}.
+E2 dùng ký hiệu bước $o$ ở mục~\ref{sec:model} và miền bắt đầu $[ES_o,LS_o]$ ở mục~\ref{sec:domain}.
 
 \paragraph{Biến} Với mỗi bước $o$ có hai loại biến:
 \begin{itemize}
@@ -203,11 +203,11 @@ Theo~\eqref{eq:domain}, $ES_{j,k+1}=ES_{j,k}+p_{j,k}$ và $LS_{j,k+1}=LS_{j,k}+p
 \end{align}
 Mệnh đề được bỏ khi miền của $o'$ làm nó luôn đúng, tức $t+p_o\le ES_{o'}$ hoặc $t-p_{o'}+1>LS_{o'}$.
 
-\paragraph{Ràng buộc makespan và giải mã} Điều kiện $C_{\max}\le C$ tương đương với việc bước cuối $\ell_j$ của mỗi job bắt đầu chậm nhất tại $C-p_{\ell_j}$, viết thành các mệnh đề đơn
+\paragraph{Ràng buộc makespan và giải mã} Điều kiện $C_{\max}\le C$ tương đương với việc bước cuối $\ell_j$ của mỗi job $j$ bắt đầu chậm nhất tại $C-p_{\ell_j}$, viết thành các mệnh đề đơn
 \begin{equation}
 A(C)=\bigwedge_{j}\neg X_{\ell_j,\,C-p_{\ell_j}+1}. \tag{SAT-9}
 \end{equation}
-Lịch được giải mã bằng cách lấy $t$ có $S_{o,t}$ đúng cho mỗi bước. SAT-1 đến SAT-4 cho $O(nmH)$ mệnh đề; SAT-5 xét mọi cặp bước cùng máy theo cả hai chiều nên cho $O(n^2mH)$ mệnh đề và là phần lớn nhất của encoding.
+Lịch được giải mã bằng cách lấy $t$ có $S_{o,t}$ đúng cho mỗi bước. SAT-1 đến SAT-4 cho $O(mnH)$ mệnh đề; SAT-5 xét mọi cặp bước cùng máy theo cả hai chiều nên cho $O(mn^2H)$ mệnh đề và là phần lớn nhất của encoding.
 
 \subsection{Encoding E3: ràng buộc máy bằng AMO}\label{sec:e3}
 E3 thay SAT-5 bằng phát biểu ``tại mỗi thời điểm, mỗi máy chạy nhiều nhất một bước'' để thử các kiểu ràng buộc at-most-one (AMO). E3 chỉ dùng biến thứ tự $X_{o,t}$ với SAT-1 và SAT-2 như E2, không có biến $S$. Thứ tự trong job viết trực tiếp trên $X$: $\neg X_{(j,k),t}\lor X_{(j,k+1),\,t+p_{j,k}}$. Với mỗi bước có $p_o>0$ và $t\in[ES_o,LS_o+p_o-1]$, biến $R_{o,t}$ cho biết $o$ đang chạy tại $t$:
@@ -239,21 +239,21 @@ Hình~\ref{fig:encoding} minh họa sự khác biệt trên hai bước cùng m�
 \begin{figure}[pos=!htbp]
 \centering
 \fig{fig_encoding.pdf}{0.97\textwidth}
-\caption{Các thời điểm bắt đầu khả thi của $B$ trong một ví dụ có hai bước trên cùng máy. $A$ dài 3 đơn vị, $B$ dài 2. Thanh cam đặc là khoảng $A$ chạy khi đã biết chính xác thời điểm bắt đầu; thanh gạch chéo là khoảng chạy sớm nhất của $A$ khi mới biết cận dưới của thời điểm bắt đầu, mũi tên chỉ $A$ còn có thể chạy muộn hơn. Ở hàng E2, $A$ chạy trong $[3,6)$ nên $B$ có thể xong trước 3 hoặc bắt đầu từ 6. Hai hàng E4 minh họa nhánh đã chọn $A$ trước $B$: khi cận bắt đầu của $A$ tăng từ 3 lên 5, hai thời điểm bắt đầu 6 và 7 của $B$ bị loại.}
+\caption{Các thời điểm bắt đầu khả thi của $B$ trong một ví dụ có hai bước trên cùng máy. $A$ dài 3 đơn vị, $B$ dài 2. Thanh cam đặc là khoảng $A$ chạy khi đã biết chính xác thời điểm bắt đầu; thanh gạch chéo là khoảng chạy sớm nhất của $A$ khi mới biết cận dưới của thời điểm bắt đầu, mũi tên chỉ $A$ còn có thể chạy muộn hơn. Ở hàng E2, $A$ chạy trong $[3,6)$ nên $B$ có thể xong trước 3 hoặc bắt đầu từ 6. Hai hàng E4 minh họa nhánh đã chọn $A$ trước $B$: khi cận bắt đầu của $A$ tăng từ 3 lên 5, các thời điểm 6 và 7 của $B$ bị loại.}
 \label{fig:encoding}
 \end{figure}
 
-Bảng~\ref{tab:encodings} tóm tắt bốn encoding. E2, E3 và E4 dùng chung biến thứ tự $X$ và miền $[ES_o,LS_o]$. Riêng E4 giữ nguyên cách mã hóa thứ tự trong job của E2 và chỉ thay ràng buộc máy, nên cặp E2--E4 đo được tác động của riêng thay đổi này; E3 còn bỏ biến $S$ và viết thứ tự trong job trực tiếp trên $X$. E4 và E1 cùng biểu diễn thứ tự trên máy bằng biến, nhưng E1 còn có biến kết thúc và dùng toàn bộ khoảng $[0,L]$.
+Bảng~\ref{tab:encodings} tóm tắt bốn encoding. E2, E3 và E4 dùng chung biến thứ tự $X$ và miền $[ES_o,LS_o]$. Riêng E4 giữ nguyên cách mã hóa thứ tự trong job của E2 và chỉ thay ràng buộc máy, nên cặp E2--E4 đo được tác động của riêng thay đổi này; E3 còn bỏ biến $S$ và viết thứ tự trong job trực tiếp trên $X$. E4 và E1 cùng biểu diễn thứ tự trên máy bằng biến, nhưng E1 còn có biến kết thúc và dùng toàn bộ khoảng $[0,H]$.
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{Tóm tắt bốn encoding. Bậc số mệnh đề của ràng buộc máy tính cho bài có $n$ job và $m$ máy, mỗi job đi qua mỗi máy một lần như trong các bài benchmark; $L$ là horizon của E1, $H$ là horizon của E2, E3 và E4.}
+\caption{Tóm tắt bốn encoding. Bậc số mệnh đề của ràng buộc máy tính cho bài có $n$ job và $m$ máy, mỗi job đi qua mỗi máy một lần như trong các bài benchmark; $H$ là horizon chung của bốn encoding.}
 \label{tab:encodings}
 \begin{tabularx}{\linewidth}{@{}lll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.25\linewidth}@{}}
 \toprule
 Encoding & Biến & Miền thời gian & Ràng buộc máy & Bậc số mệnh đề \\
 \midrule
-E1 & $sa$, $eb$, $pr$ & $[0,L]$ & biến $pr$ cho cả hai chiều (R2, R8) & $O(mn^2L)$ \\
+E1 & $sa$, $eb$, $pr$ & $[0,H]$ & biến $pr$ cho cả hai chiều (R2, R8) & $O(mn^2H)$ \\
 E2 & $X$, $S$ & $[ES_o,LS_o]$ & SAT-5 trên $S$ và $X$ & $O(mn^2H)$ \\
 E3 & $X$, $R$ & $[ES_o,LS_o]$ & AMO trên các $R_{o,t}$ của mỗi máy tại mỗi $t$ & $O(mn^2H)$ (pairwise), $O(mnH\log n)$ (bitwise), $O(mnH)$ (bốn kiểu còn lại) \\
 E4 & $X$, $S$, $y$ & $[ES_o,LS_o]$ & biến $y$ cho mỗi cặp (E4-a, E4-b) & $O(mn^2H)$ \\
@@ -276,13 +276,13 @@ Các chiến lược dừng sớm khi $C_{\max}=LB_0$. Kết quả là OPT khi c
 Hai bộ giải CP dùng cùng một mô hình. Mỗi bước $o$ là một biến khoảng có độ dài $p_o$, thời điểm bắt đầu nằm trong $[ES_o,LS_o]$ với $H=UB_0$. Thứ tự trong job viết bằng ràng buộc ``kết thúc trước khi bắt đầu'' giữa hai bước liên tiếp. Mỗi máy có một ràng buộc NoOverlap trên các biến khoảng của nó. Mục tiêu là cực tiểu giá trị lớn nhất của thời điểm kết thúc các bước cuối. Với CP-SAT, biến makespan có miền $[LB_0,UB_0]$. CP Optimizer được gọi qua DOcplex. Cả hai chạy một luồng với giới hạn bằng thời gian còn lại của cấu hình. Cận dưới báo cáo là cận tốt nhất solver chứng minh được, không nhỏ hơn $LB_0$.
 
 \subsection{Mô hình MIP}\label{sec:mip}
-Mô hình MIP là mô hình tuyển của \citet{manne1960}. Biến nguyên $s_o\in[ES_o,LS_o]$ là thời điểm bắt đầu, biến nguyên $C_{\max}\in[LB_0,UB_0]$. Với mỗi cặp $\{a,b\}$ cùng máy thuộc hai job khác nhau, biến nhị phân $y_{ab}=1$ nghĩa là $a$ chạy trước $b$:
+Mô hình MIP là mô hình tuyển của \citet{manne1960}. Biến nguyên $s_o\in[ES_o,LS_o]$ là thời điểm bắt đầu, biến nguyên $C_{\max}\in[LB_0,UB_0]$. Với mỗi cặp $\{o,o'\}$ cùng máy thuộc hai job khác nhau, biến nhị phân $y_{o,o'}=1$ nghĩa là $o$ chạy trước $o'$, cùng ý nghĩa với biến $y_{o,o'}$ của E4:
 \begin{align}
 &s_{j,k+1}\ge s_{j,k}+p_{j,k}, && \forall j,\ 0\le k<m_j-1,\\
-&C_{\max}\ge s_{j,m_j-1}+p_{j,m_j-1}, && \forall j,\\
-&s_b\ge s_a+p_a-M_{ab}(1-y_{ab}),\quad s_a\ge s_b+p_b-M_{ba}\,y_{ab}, && \forall \{a,b\}.
+&C_{\max}\ge s_{\ell_j}+p_{\ell_j}, && \forall j,\\
+&s_{o'}\ge s_o+p_o-M_{o,o'}(1-y_{o,o'}),\quad s_o\ge s_{o'}+p_{o'}-M_{o',o}\,y_{o,o'}, && \forall \{o,o'\}.
 \end{align}
-Hằng số big-M lấy nhỏ nhất có thể theo miền: $M_{ab}=\max(0,\ LS_a+p_a-ES_b)$. Gurobi và CPLEX đều chạy một luồng, đặt sai số tối ưu tương đối và tuyệt đối bằng 0. Nghiệm được làm tròn rồi kiểm tra lại; nếu cận solver báo lớn hơn makespan của lịch thì lần chạy bị đánh dấu ERR.
+Hằng số big-M lấy nhỏ nhất có thể theo miền: $M_{o,o'}=\max(0,\ LS_o+p_o-ES_{o'})$. Gurobi và CPLEX đều chạy một luồng, đặt sai số tối ưu tương đối và tuyệt đối bằng 0. Nghiệm được làm tròn rồi kiểm tra lại; nếu cận solver báo lớn hơn makespan của lịch thì lần chạy bị đánh dấu ERR.
 
 \section{Thiết lập thực nghiệm}\label{sec:setup}
 \paragraph{Môi trường} Mọi lần chạy dùng cùng một máy ảo AWS EC2 r6i.xlarge (4 vCPU, 32 GiB RAM), Windows Server 2025 (bản 10.0.26100), Python 3.12.10. Phần mềm gồm PySAT~\citep{ignatiev2018} 1.9.dev22 (CaDiCaL 1.9.5, Glucose 4.2; các lần chạy E4 dùng PySAT 1.9.dev24), CryptoMiniSat qua pycryptosat, OR-Tools 9.15.6755, Gurobi 13.0.3 và CPLEX 22.2.0 (cả MIP và CP Optimizer, qua DOcplex 2.32.264).
@@ -298,7 +298,7 @@ Hằng số big-M lấy nhỏ nhất có thể theo miền: $M_{ab}=\max(0,\ LS_
 \item Tập A: E1 và E2 với bốn chiến lược và ba SAT solver (552 lần chạy); E3 với sáu kiểu AMO, incremental, CaDiCaL (138 lần); E4 với incremental, CaDiCaL (23 lần). E3 và E4 chỉ chạy với incremental và CaDiCaL để so sánh được với E1 và E2 trong cùng điều kiện; E3 không chạy trên tập B.
 \item Tập B: E1, E2 và E4 với incremental, CaDiCaL (297 lần). Chạy đủ 24 cấu hình SAT như tập A trên 99 bài có thể mất tới 396 giờ máy nếu mọi lần chạy dùng hết 600\,s, nên nhóm chỉ chọn một chiến lược và một solver. Lựa chọn incremental và CaDiCaL được chốt trước khi có kết quả tập A; CaDiCaL cũng là solver mà \citet{nguyen2026} dùng (bản 1.9.5 qua PySAT).
 \item Cả hai tập: CP-SAT, CPLEX CP, Gurobi và CPLEX MIP (488 lần). Bốn bộ giải này còn được chạy trên 40 bài lớn hơn (swv11--20, ta51--80); kết quả có trong kho mã nguồn nhưng không dùng để so sánh vì SAT không chạy các bài đó. Lý do là kích thước encoding: phần lớn mệnh đề của E1 nằm ở các cặp bước cùng máy, tỉ lệ với $m\,n(n-1)\,UB_0$. Trong tập B, encoding E1 lớn nhất ở ta41 ($30\times 20$): 52,3 triệu mệnh đề và mất 59\,s để encode. Ước theo tỉ lệ này, ta51 ($50\times 15$) cần khoảng 140 triệu mệnh đề và ta71 ($100\times 20$) khoảng 1,4 tỉ.
-\item Mười bài khó (ft20, la07, la21, la27, la29, abz7, abz9, swv02, yn1, ta31) chạy thêm với giới hạn 3600 giây: E1 và E2 incremental CaDiCaL, hai bộ giải CP và Gurobi. Cả mười bài đều thuộc số bài mà E1 incremental chưa chứng minh được tối ưu sau 600 giây. ft20 và la07 là hai bài duy nhất như vậy trong tập A. Tám bài còn lại lấy từ các họ la, abz, swv, yn và ta của tập B, trong đó abz9 và yn1 là hai bài \citet{koshimura2010} đã giải bằng SAT.
+\item Mười bài khó (ft20, la07, la21, la27, la29, abz7, abz9, swv02, yn1, ta31) chạy thêm với giới hạn 3600 giây: E1 và E2 incremental CaDiCaL, hai bộ giải CP và Gurobi. Cả mười bài đều thuộc số bài mà E1 incremental chưa chứng minh được tối ưu sau 600 giây. ft20 và la07 là hai bài duy nhất như vậy trong tập A. Tám bài còn lại lấy từ các họ la, abz, swv, yn và ta của tập B, trong đó abz9 và yn1 được \citet{koshimura2010} giải bằng SAT.
 \end{itemize}
 Mỗi lần chạy có một trong bốn trạng thái: OPT (đã chứng minh tối ưu), FEAS (có lịch nhưng chưa chứng minh tối ưu), NOSOL (chưa có lịch) và ERR (lỗi hoặc lịch không hợp lệ). Không lần chạy nào trong kết quả cuối có trạng thái ERR.
 
@@ -365,7 +365,7 @@ Hình~\ref{fig:cactus} so sánh E1 incremental CaDiCaL với cả bốn bộ gi�
 \label{fig:cactus}
 \end{figure}
 
-Hình~\ref{fig:methods} tách số liệu của Bảng~\ref{tab:methods} theo từng bài của tập B. Độ lệch trung vị của lịch tốt nhất so với BKS là 0,40\,\% với CPLEX CP, 1,12\,\% với CP-SAT, 4,73\,\% với SAT, 5,08\,\% với Gurobi và 9,56\,\% với CPLEX MIP. SAT và Gurobi có trung vị gần nhau, nhưng so từng bài thì SAT cho lịch tốt hơn Gurobi ở 54 bài, kém hơn ở 32 bài và bằng nhau ở 13 bài.
+Hình~\ref{fig:methods} tách số liệu của Bảng~\ref{tab:methods} theo từng bài của tập B. Độ lệch trung vị của lịch tốt nhất so với BKS là 0,40\,\% với CPLEX CP, 1,12\,\% với CP-SAT, 4,73\,\% với SAT, 5,08\,\% với Gurobi và 9,56\,\% với CPLEX MIP. SAT và Gurobi có trung vị gần nhau, nhưng so từng bài thì SAT tốt hơn Gurobi ở 54 bài, kém hơn ở 32 bài, bằng nhau ở 13 bài.
 
 \begin{figure}[pos=!htbp]
 \centering
@@ -436,7 +436,7 @@ Lệnh sau chạy lại E1 incremental với CaDiCaL trên bài la21.
 {\small\ttfamily\raggedright
 python -m src.common.batch --instances~la21 --methods~SAT --encodings~E1
 --strategies~incremental --sat-solvers~cadical --time-limit~600 --csv~results/x.csv\par}
-Tệp license của Gurobi và CPLEX không có trong kho mã nguồn; muốn chạy lại MIP và CPLEX CP cần license riêng.
+License của Gurobi và CPLEX không có trong kho mã nguồn; chạy lại MIP và CPLEX CP cần license riêng.
 
 \section*{Tuyên bố sử dụng AI tạo sinh}
 Trong quá trình thực hiện, nhóm dùng Claude (Anthropic) để hỗ trợ tìm và đối chiếu tài liệu tham khảo, trình bày các hình vẽ, cùng với tinh chỉnh câu chữ của bài báo. Nhóm đã kiểm tra lại nội dung do công cụ này tạo ra và chịu hoàn toàn trách nhiệm về nội dung bài báo.
