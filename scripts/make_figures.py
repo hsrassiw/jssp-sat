@@ -118,24 +118,29 @@ def draw_graph(ax, machine_ops):
                                          lw=0.7, color="black", **shrink))
     for m, ops in machine_ops.items():
         for a, b in itertools.combinations(ops, 2):
-            ax.add_patch(FancyArrowPatch(pos[a], pos[b], arrowstyle="-", connectionstyle="arc3,rad=0.3",
+            # cạnh lệch 1x2 ô đi thẳng thì cách mọi nút; uốn cong sẽ cắt vào nút ở giữa
+            dx, dy = abs(pos[a][0] - pos[b][0]), abs(pos[a][1] - pos[b][1])
+            rad = 0.0 if sorted((dx, dy)) == [1, 2] else 0.3
+            ax.add_patch(FancyArrowPatch(pos[a], pos[b], arrowstyle="-", connectionstyle=f"arc3,rad={rad}",
                                          lw=0.8, ls=(0, (3, 1.6)), color=MACHINE_EDGE[m], **shrink))
     for (j, k), (x, y) in ((o, p) for o, p in pos.items() if isinstance(o, tuple)):
         m, p = TOY[j][k]
         # nền: job, viền: máy, số: thời gian xử lý
-        ax.scatter(x, y, s=180, color=JOB_COLORS[j], edgecolor=MACHINE_EDGE[m], linewidths=1.4, zorder=3)
+        ax.scatter(x, y, s=180, color=JOB_COLORS[j], edgecolor=MACHINE_EDGE[m], linewidths=1.8, zorder=3)
         ax.text(x, y, str(p), ha="center", va="center", color="white", fontsize=7, weight="bold", zorder=4)
     for node in ["s", "t"]:
         ax.scatter(*pos[node], s=150, facecolor="white", edgecolor="black", linewidths=0.7, zorder=3)
         ax.text(*pos[node], node, ha="center", va="center", fontsize=7, style="italic", zorder=4)
     ax.set(xlim=(-0.4, len(TOY[0]) + 1.4), ylim=(len(TOY) - 0.5, -0.5))
     ax.axis("off")
-    handles = [Line2D([], [], marker="o", ls="", color=c, label=f"J{j}") for j, c in enumerate(JOB_COLORS)]
-    handles.append(Line2D([], [], color="black", lw=0.7, label="trong job"))
-    handles += [Line2D([], [], color=c, lw=1.0, ls=(0, (3, 1.6)), label=f"cùng M{m}")
+    jobs = [Line2D([], [], marker="o", ls="", color=c, label=f"J{j}") for j, c in enumerate(JOB_COLORS)]
+    machines = [Line2D([], [], color=c, lw=1.0, ls=(0, (3, 1.6)), label=f"cùng M{m}")
                 for m, c in enumerate(MACHINE_EDGE)]
+    # legend điền theo cột: xen kẽ để hàng trên là J0 J1 J2, hàng dưới là cùng M0 M1 M2
+    handles = [h for pair in zip(jobs, machines) for h in pair]
+    handles.append(Line2D([], [], color="black", lw=0.7, label="trong job"))
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.04), ncol=4,
-              columnspacing=0.7, handlelength=1.5)
+              columnspacing=0.6, handlelength=1.3, handletextpad=0.4)
 
 
 def draw_gantt(ax, start, cmax, horizon, title):
@@ -215,7 +220,9 @@ def fig_cactus():
                      estimator=None, markersize=3, linewidth=0.9, markeredgewidth=0,
                      legend=panel == "B", ax=ax)
         ax.axhline(LIMIT, color="black", ls="--", lw=0.6)
-        ax.text(0.5, LIMIT * 1.25, f"giới hạn {LIMIT} s", fontsize=6)
+        # góc phải phía trên đường giới hạn còn trống ở cả hai panel
+        ax.text(0.98, LIMIT * 1.25, f"giới hạn {LIMIT} s", fontsize=6, ha="right",
+                transform=ax.get_yaxis_transform())
         ax.set_yscale("log")
         ax.set(ylim=(0.03, 2000), xlim=(0, len(instances) * (1.04 if panel == "A" else 0.46)),
                xlabel="Số bài đã chứng minh tối ưu", ylabel="Thời gian (s)")
@@ -279,6 +286,19 @@ def fig_3600():
     ax = plt.gca()
     cns.slopeplot(data=data, x="method", y="gap", hue="limit", pair="pair",
                   hue_order=["600 s", "3600 s"], ax=ax)
+    # slopeplot tô điểm 3600 s và đoạn không cải thiện cùng màu đỏ, kể cả bài đã ở 0 %.
+    # Tô lại: màu điểm chỉ giới hạn thời gian, màu đỏ chỉ cho bài kẹt trên BKS.
+    colors = {"600 s": "#a3a3a3", "3600 s": cns.BLUE}
+    for line in ax.lines:
+        before, after = line.get_ydata()
+        stuck = after >= before > 0
+        line.set(color=cns.RED if stuck else LIGHT, alpha=1, lw=1.0 if stuck else 0.8, zorder=2 if stuck else 1)
+    for points in ax.collections:
+        points.set(facecolor=colors[points.get_label()], linewidth=0, zorder=3)
+    handles = [Line2D([], [], marker="o", ls="", markersize=3.5, markeredgewidth=0, color=c, label=k)
+               for k, c in colors.items()]
+    handles.append(Line2D([], [], color=cns.RED, lw=1.0, label="không cải thiện, còn trên BKS"))
+    ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, columnspacing=1.5)
     ax.set(xlabel="", ylabel="Độ lệch so với BKS (%)")
     # số bài OPT ở mỗi giới hạn, ghi dưới tên phương pháp
     labels = []
@@ -312,8 +332,9 @@ def fig_e2_e4():
     ax = plt.gca()
     cns.dumbbellplot(data=pd.DataFrame(records), x="gap", y="family", hue="encoding", order=order,
                      hue_order=["E2", "E4"], markersize=16, linewidth=1.2, ax=ax)
-    ax.axvline(0, color="black", lw=0.6)
-    ax.text(0, -0.9, "E1", ha="center", va="bottom", fontsize=6.5, weight="bold")
+    # vạch mốc E1 dừng ngay dưới nhãn để không đè lên chữ
+    ax.vlines(0, -0.75, len(order) - 0.5, color="black", lw=0.6)
+    ax.text(0, -0.8, "E1", ha="center", va="bottom", fontsize=6.5, weight="bold")
     for y, label in enumerate(order):
         ax.text(1.03, y, vn(reductions[label]), transform=ax.get_yaxis_transform(),
                 ha="left", va="center", fontsize=6.5)
@@ -367,7 +388,7 @@ def fig_calls():
         ax.text(x, drop + (initial - optimum - drop) / 2, str(initial - optimum - drop),
                 ha="center", va="center", fontsize=6.5)
     ax.set(xlabel="", ylabel="Đơn vị makespan")
-    ax.set_title(f"ta31, E1 incremental ({initial} → {optimum})")
+    ax.set_title(f"ta31, E1 ({initial} → {optimum})")
     cns.take_legend_out(title="Makespan", ax=ax)
     save("fig_calls.pdf")
 
@@ -390,8 +411,6 @@ def fig_la07():
     inst = load("la07")
     schedule, cmax = find_schedule("sat_A_logs", "la07", "E1")
     ops = inst.machine_ops(0)
-    load_m0 = sum(inst.jobs[j][k].duration for j, k in ops)
-    min_tail = min(sum(op.duration for op in inst.jobs[j][k + 1:]) for j, k in ops)
     last_j, last_k = max(ops, key=lambda jk: schedule[jk[0]][jk[1]])
     last_start = schedule[last_j][last_k]
     handoff = last_start + inst.jobs[last_j][last_k].duration
@@ -403,16 +422,17 @@ def fig_la07():
         return cns.ORANGE if j == last_j and k > last_k else LIGHT
 
     mp = cns.multipanel(max_width=WIDTH, unit="mm")
-    full = mp.panel("A", width=82, height=34)
+    full = mp.panel("A", width=96, height=34)
     for j, k, op in inst.ops():
         full.barh(op.machine, op.duration, left=schedule[j][k], height=0.66, color=color(j, k, op),
                   edgecolor="white", linewidth=0.3)
+    full.axvline(cmax, color="black", ls="--", lw=0.7, zorder=0.5)
     full.set(yticks=range(inst.n_machines), yticklabels=[f"M{m}" for m in range(inst.n_machines)],
-             ylim=(inst.n_machines - 0.5, -0.5), xlim=(0, cmax), xticks=[0, 200, 400, 600, cmax],
+             ylim=(inst.n_machines - 0.5, -0.5), xlim=(0, cmax + 20), xticks=range(0, cmax, 200),
              xlabel="Thời gian")
     full.set_title(f"Lịch E1 incremental, $C_{{\\max}}$ = {cmax}")
 
-    zoom = mp.panel("B", width=36, height=34)
+    zoom = mp.panel("B", width=42, height=34)
     for j, k, op in inst.ops():
         if j == last_j and k >= last_k:
             zoom.barh(op.machine, op.duration, left=schedule[j][k], height=0.5, color=color(j, k, op))
@@ -426,12 +446,11 @@ def fig_la07():
     for ax in [full, zoom]:
         ax.spines["left"].set_visible(False)
         ax.tick_params(axis="y", length=0)
+    # cả ba màu đều có ở panel A nên legend đặt dưới panel A
     handles = [Patch(color=cns.BLUE, label="bước trên M0"),
                Patch(color=cns.ORANGE, label=f"bước cuối của job {last_j}"),
                Patch(color=LIGHT, label="các bước khác")]
-    zoom.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.02, 1.0))
-    full.text(0, -0.36, f"Cận dưới: tải M0 = {load_m0}  +  ít nhất {min_tail} đơn vị còn lại trong job"
-              f"  =  {load_m0 + min_tail}", transform=full.transAxes, fontsize=7, weight="bold", va="top")
+    full.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=3, columnspacing=1.5)
     save("fig_la07.pdf")
 
 
