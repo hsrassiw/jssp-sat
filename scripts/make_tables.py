@@ -453,8 +453,10 @@ def table_la07():
                 c = r["cmax"] if r["cmax"] not in ("", "None") else "--"
                 body.append([who, limit, r["status"], c, r["bound"]])
 
-    add("sat_3600", "", "3600")
+    # các cấu hình 600 s trước, nhóm 3600 s sau
     add("cpmip", "", "600")
+    body.append("midrule")
+    add("sat_3600", "", "3600")
     add("mip_3600_gurobi", "", "3600")
 
     inst = load("la07")
